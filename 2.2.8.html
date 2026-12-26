@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PITBIKE TYCOON 2.2.8 — магазин FMTUN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            overflow: hidden;
+        }
+        .phone {
+            max-width: 420px;
+            width: 100%;
+            background: #0f0f0f;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 0 0 2px #2a2a2a;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 9 / 16;
+            display: flex;
+            flex-direction: column;
+            transform: translateZ(0);
+        }
+        .phone.tablet {
+            max-width: 720px;
+            aspect-ratio: 16 / 16;
+            border-radius: 24px;
+        }
+        .phone.tablet-square {
+            max-width: 640px;
+            aspect-ratio: 9 / 9;
+            border-radius: 24px;
+        }
+
+        body.edge-fullscreen-body {
+            padding: 0;
+            align-items: stretch;
+            justify-content: stretch;
+        }
+        .phone.edge-fullscreen {
+            width: 100vw;
+            max-width: none;
+            height: 100dvh;
+            min-height: 100vh;
+            aspect-ratio: auto;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        body.edge-custom-body { padding: 0; }
+        .phone.edge-custom {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: var(--custom-screen-width, 90vw);
+            max-width: none;
+            height: var(--custom-screen-height, 90dvh);
+            min-height: 0;
+            aspect-ratio: auto;
+            border-radius: 22px;
+            transform: translate(calc(-50% + var(--custom-screen-x, 0vw)), calc(-50% + var(--custom-screen-y, 0vh)));
+        }
+        .screen-boundary-control { margin: 12px 0; }
+        .screen-boundary-control .range-head { display:flex; justify-content:space-between; gap:10px; margin-bottom:6px; font-size:13px; color:#dce9e9; }
+        .screen-boundary-control input[type=range] { width:100%; accent-color:#f5c542; }
+        .boundary-preview { height:116px; border:1px solid #52676b; border-radius:12px; background:#101719; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-top:10px; }
+        .boundary-preview-frame { width:70%; height:82%; border:2px solid #f5c542; border-radius:8px; background:linear-gradient(145deg,#1e2b2e,#0f1a1c); display:flex; align-items:center; justify-content:center; color:#b8c8c8; font-size:11px; text-align:center; transition:all .12s ease; }
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(145deg, #1e2b2e 0%, #0f1a1c 100%);
+            padding: 16px 12px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            color: #e0e0e0;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+        }
+        .splash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 40%, #1e2b2e, #0a1214);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: splashFadeOut 0.55s cubic-bezier(0.4, 0, 0.2, 1) 1.6s forwards;
+            pointer-events: none;
+        }
+        .splash-logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #f5c542, #d4a017, #f5c542);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoSweep 2s ease infinite, logoPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            padding: 0 20px;
+        }
+        .splash-sub {
+            margin-top: 14px;
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: #8ab4b9;
+            opacity: 0;
+            animation: fadeUp 0.5s ease 0.5s forwards;
+        }
+        .splash-bar {
+            margin-top: 34px;
+            width: 120px;
+            height: 3px;
+            background: #1b2c30;
+            border-radius: 2px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeUp 0.4s ease 0.7s forwards;
+        }
+        .splash-bar::after {
+            content: '';
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #b8942c, #f5d742);
+            animation: barFill 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.8s forwards;
+        }
+        @keyframes logoSweep { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes logoPop { 0% { opacity: 0; transform: scale(0.6) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes barFill { from { width: 0; } to { width: 100%; } }
+        @keyframes splashFadeOut { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        .screen-inner {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .status-bar {
+            display: flex; justify-content: space-between;
+            font-size: 12px; color: #8f9b9e;
+            padding: 0 4px 12px 4px; font-weight: 500; letter-spacing: 0.3px;
+        }
+        h1 {
+            font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 4px;
+            background: linear-gradient(135deg, #f5c542, #d4a017);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: 1px;
+        }
+        .balance-badge {
+            background: #1e2f33; padding: 8px 16px; border-radius: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; border: 1px solid #2e4a50;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); font-weight: 600; font-size: 15px;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .balance-badge.flash {
+            box-shadow: 0 0 24px rgba(245, 215, 66, 0.55), 0 4px 10px rgba(0,0,0,0.5);
+            border-color: #b8942c;
+        }
+        .balance-badge span:first-child { color: #8ab4b9; }
+        .balance-badge span:last-child {
+            color: #f5d742; text-shadow: 0 0 10px rgba(245, 215, 66, 0.3);
+            font-variant-numeric: tabular-nums;
+        }
+        .app-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 14px 8px; padding: 4px 0 20px 0;
+        }
+        .app-icon {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            cursor: pointer; transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 4px; border-radius: 18px;
+        }
+        .app-icon:active { transform: scale(0.88); }
+        .app-icon:hover .icon-box { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+        .icon-box {
+            width: 64px; height: 64px; border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.08); background: #1d2a2e;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            font-weight: 600;
+        }
+        .app-icon span { font-size: 11px; font-weight: 500; color: #b0c4c9; text-align: center; line-height: 1.2; max-width: 70px; }
+        .icon-ozon { background: linear-gradient(145deg, #005bff, #003bb3); color: white; }
+        .icon-avito { background: linear-gradient(145deg, #97cf26, #6ba318); color: white; }
+        .icon-bank { background: linear-gradient(145deg, #2d5e6b, #1b3c44); color: #b3e5fc; }
+        .icon-gosuslugi { background: linear-gradient(145deg, #1d4e6b, #0d2e40); color: #aad4f5; }
+        .icon-garage { background: linear-gradient(145deg, #3d3d3d, #1f1f1f); color: #f5c542; }
+        .icon-history { background: linear-gradient(145deg, #4a2e5e, #2a1a36); color: #d4b0ff; }
+        .icon-transfer { background: linear-gradient(145deg, #c94b8a, #7a2a52); color: white; }
+        .icon-ride { background: linear-gradient(145deg, #e07b2c, #a84e0e); color: white; }
+        .icon-settings { background: linear-gradient(145deg, #5a6b78, #2e3a42); color: #dfeaf0; }
+        .icon-blackmarket { background: linear-gradient(145deg, #572525, #210d0d); color: #ffd2a6; }
+        .icon-auction { background: linear-gradient(145deg, #73551c, #382609); color: #ffe28a; }
+        .icon-casino { background: linear-gradient(145deg, #8c2457, #42112e); color: #ffe0f0; }
+        .icon-fmtun { background: linear-gradient(135deg,#d8a72b,#ef6b27); }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; gap: 6px;
+        }
+        .back-btn {
+            background: #25353a; border: none; color: #c0d6db;
+            padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+        }
+        .back-btn:active { background: #2f454b; transform: scale(0.93); }
+        .panel-title { font-size: 18px; font-weight: 700; color: #f0e6c5; }
+        .card {
+            background: #17292e; border-radius: 16px; padding: 12px 14px;
+            margin-bottom: 10px; border: 1px solid #264249;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.5); border-color: #335a63; }
+        .card-title {
+            font-size: 14px; font-weight: 700; color: #f0e6c5;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+        }
+        .card-title .emoji { font-size: 18px; }
+        .bike-name { font-weight: 600; font-size: 14px; color: #d9e6e9; }
+        .bike-price { font-size: 13px; color: #f5d742; font-weight: 600; }
+        .bike-detail { font-size: 11px; color: #7f9ca3; margin-top: 2px; }
+        .btn {
+            background: #2a4a52; border: none; color: #e0f0f5;
+            padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+            white-space: nowrap; position: relative; overflow: hidden;
+        }
+        .btn:active { transform: scale(0.92); background: #35616b; }
+        .btn::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.35), transparent 70%);
+            opacity: 0; transition: opacity 0.35s ease; pointer-events: none;
+        }
+        .btn:active::after { opacity: 1; transition: opacity 0s; }
+        .btn-gold { background: #b8942c; color: #1a1a1a; font-weight: 700; }
+        .btn-gold:active { background: #d4a83a; }
+        .btn-danger { background: #6b2a2a; color: #ffb3b3; }
+        .btn-danger:active { background: #8a3535; }
+        .btn-transfer { background: #c94b8a; color: white; font-weight: 700; }
+        .btn-transfer:active { background: #e05c9c; }
+        .btn-ride { background: #e07b2c; color: white; font-weight: 700; }
+        .btn-ride:active { background: #f09040; }
+        .btn-sm { padding: 5px 10px; font-size: 11px; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.5); }
+        .btn:disabled:active { transform: none; }
+        .timer {
+            font-size: 12px; color: #9ab8bf; background: #1b2c30;
+            padding: 3px 10px; border-radius: 14px; display: inline-block;
+            font-weight: 500; font-variant-numeric: tabular-nums;
+            transition: color 0.3s ease, background 0.3s ease;
+        }
+        .timer.urgent { color: #ffb3b3; background: #3d1e1e; }
+        .timer-bar-wrap {
+            height: 3px; background: #1b2c30; border-radius: 2px;
+            overflow: hidden; margin-top: 8px;
+        }
+        .timer-bar {
+            height: 100%; background: linear-gradient(90deg, #b8942c, #f5d742);
+            border-radius: 2px; transition: width 0.95s linear;
+        }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #1f363c;
+        }
+        .shop-item:last-child { border-bottom: none; }
+        .empty-msg {
+            text-align: center; color: #6b858c; padding: 24px 0; font-size: 13px;
+        }
+        .input-offer {
+            background: #102024; border: 1px solid #2f4b52;
+            border-radius: 16px; padding: 6px 12px; color: #e0f0f5;
+            font-size: 13px; width: 100px; font-weight: 600; text-align: center;
+            transition: border-color 0.2s ease;
+        }
+        .input-offer:focus {
+            outline: none; border-color: #b8942c;
+        }
+        .input-code {
+            background: #0a1418; border: 1px solid #2f4b52;
+            border-radius: 12px; padding: 10px 12px; color: #a8e6d0;
+            font-size: 11px; width: 100%; font-weight: 500;
+            font-family: 'Courier New', monospace;
+            word-break: break-all; min-height: 90px; resize: vertical;
+            transition: border-color 0.2s ease;
+            line-height: 1.5;
+        }
+        .input-code:focus {
+            outline: none; border-color: #c94b8a;
+        }
+        .input-code[readonly] { background: #0f1c20; color: #8f9b9e; cursor: text; }
+        .tax-info { font-size: 13px; line-height: 1.5; color: #b8d0d6; }
+        .tax-info strong { color: #f5d742; }
+        .tag {
+            font-size: 10px; padding: 2px 8px; border-radius: 12px;
+            background: #2a4a52; color: #b0d4dc; font-weight: 600;
+            display: inline-block;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        .tag.repaired { background: #2a5e3a; color: #a8f0c0; }
+        .tag.painted { background: #5e4a2a; color: #f0dca8; }
+        .parts-needed {
+            margin-top: 10px; padding: 10px 12px; background: #102024;
+            border-radius: 12px; border: 1px dashed #34515a;
+        }
+        .parts-needed-title {
+            font-size: 11px; color: #8ab4b9; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+        }
+        .part-line {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12px; padding: 3px 0;
+        }
+        .part-line.done { color: #a8f0c0; text-decoration: line-through; opacity: 0.7; }
+        .part-line.missing { color: #ffb3b3; }
+        .part-check { font-size: 13px; }
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            background: #1e383f; color: #d4eef5;
+            padding: 10px 22px; border-radius: 30px; font-size: 13px; font-weight: 500;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.7); border: 1px solid #3a6068;
+            z-index: 100; pointer-events: none; max-width: 90%; text-align: center;
+            opacity: 0; transform: translate3d(-50%, 20px, 0) scale(0.9);
+            animation: toastIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                       toastOut 0.35s ease 2.3s forwards;
+        }
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate3d(-50%, 20px, 0) scale(0.9); }
+            100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+        }
+        @keyframes toastOut {
+            0% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+            100% { opacity: 0; transform: translate3d(-50%, -10px, 0) scale(0.95); }
+        }
+        .scroll-area {
+            flex: 1; overflow-y: auto; scrollbar-width: thin;
+            scrollbar-color: #2a4a52 #0f1a1c; padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scroll-area::-webkit-scrollbar { width: 4px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: #2a4a52; border-radius: 4px; }
+        .split { display: flex; justify-content: space-between; align-items: center; }
+        .small { font-size: 11px; color: #7f9ca3; }
+        .transfer-badge {
+            display: inline-block; padding: 2px 10px; border-radius: 10px;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #c94b8a, #7a2a52); color: white;
+        }
+        .preview-box {
+            background: #102024; border-radius: 12px;
+            padding: 10px 12px; margin-top: 10px;
+        }
+        .preview-row {
+            display: flex; justify-content: space-between;
+            font-size: 12px; padding: 3px 0; color: #b8d0d6;
+        }
+        .preview-row strong { color: #f5d742; }
+        .success-glow { animation: successGlow 1.2s ease; }
+        @keyframes successGlow {
+            0% { box-shadow: 0 0 0 rgba(168, 240, 192, 0); }
+            30% { box-shadow: 0 0 30px rgba(168, 240, 192, 0.8); border-color: #a8f0c0; }
+            100% { box-shadow: 0 0 0 rgba(168, 240, 192, 0); }
+        }
+        .icon-transfer-big {
+            font-size: 36px; text-align: center; padding: 8px 0;
+        }
+        .code-meta {
+            font-size: 10px; color: #6b858c; margin-top: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+        .error-msg {
+            color: #ffb3b3; font-size: 12px;
+            padding: 8px 10px; background: #2a1414;
+            border-radius: 10px; border: 1px solid #6b2a2a;
+            margin-top: 8px;
+        }
+        /* ===== RIDE PANEL 3-LANE ===== */
+        .ride-panel {
+            display: flex; flex-direction: column; flex: 1; gap: 8px; min-height: 0;
+        }
+        .game-wrap {
+            min-height: 280px;
+            position: relative; width: 100%; flex: 1; min-height: 0;
+            border-radius: 16px; overflow: hidden;
+            background: #0a1214; border: 1px solid #264249;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.6);
+            touch-action: none; user-select: none;
+        }
+        #gameCanvas { display: block; width: 100%; height: 100%; }
+        .game-hud {
+            position: absolute; top: 8px; left: 8px; right: 8px;
+            display: flex; justify-content: space-between;
+            pointer-events: none; z-index: 5;
+            font-weight: 700; font-size: 12px; gap: 4px;
+        }
+        .hud-box {
+            background: rgba(10, 20, 24, 0.78);
+            padding: 6px 10px; border-radius: 12px;
+            border: 1px solid rgba(184, 148, 44, 0.4);
+            backdrop-filter: blur(4px); color: #f5d742;
+            font-variant-numeric: tabular-nums;
+            font-size: 11px;
+        }
+        .hud-lives { color: #ff8080; }
+        .hud-time { color: #aad4f5; }
+        .hud-speed { color: #a8e6d0; }
+        .game-controls {
+            display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+            margin-top: 4px; flex-shrink: 0;
+        }
+        .control-hint { color:#91aeb5; font-size:10px; font-weight:700; text-align:center; align-self:center; line-height:1.5; white-space:nowrap; }
+        .control-hint small { color:#f5d742; font-size:11px; }
+        .ctrl-btn {
+            background: linear-gradient(145deg, #2a5560, #1a3a42);
+            border: 2px solid #4a8a96;
+            color: #e0f8ff; font-size: 42px; font-weight: 700;
+            border-radius: 20px; padding: 18px 0;
+            cursor: pointer; user-select: none;
+            transition: transform 0.06s ease, background 0.1s ease, box-shadow 0.1s ease;
+            touch-action: manipulation;
+            box-shadow: 0 4px 0 #0f2529, 0 6px 12px rgba(0,0,0,0.5);
+            line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 80px;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            background: linear-gradient(145deg, #4a8a96, #2a5560);
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 0 0 #0f2529, 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .result-reward {
+            font-size: 28px; font-weight: 800; color: #a8f0c0;
+            text-shadow: 0 0 20px rgba(168, 240, 192, 0.5);
+            margin: 12px 0;
+            animation: rewardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes rewardPop { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .cooldown-msg {
+            font-size: 13px; color: #ffb3b3; text-align: center;
+            padding: 10px; background: #2a1414; border-radius: 12px;
+            border: 1px solid #6b2a2a;
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+        }
+        .stat-box {
+            background: #102024; border-radius: 12px;
+            padding: 10px; text-align: center; border: 1px solid #2f4b52;
+        }
+        .stat-value {
+            font-size: 18px; font-weight: 700; color: #f5d742;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label {
+            font-size: 10px; color: #7f9ca3; margin-top: 2px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .credit-summary {
+            background: #102024; border-radius: 12px;
+            padding: 10px 12px; margin-top: 10px;
+            border: 1px solid #2f4b52;
+        }
+        .credit-summary-row {
+            display: flex; justify-content: space-between;
+            font-size: 12px; padding: 3px 0;
+            color: #b8d0d6;
+        }
+        .credit-summary-row strong { color: #f5d742; }
+        .credit-summary-row.total {
+            margin-top: 6px; padding-top: 8px;
+            border-top: 1px solid #2f4b52;
+            font-size: 13px;
+        }
+        .credit-summary-row.total strong { color: #ff8080; font-size: 15px; }
+        .pay-row {
+            display: flex; gap: 6px; margin-top: 10px; align-items: center;
+        }
+        .pay-input {
+            flex: 1; background: #0a1418; border: 1px solid #2f4b52;
+            border-radius: 12px; padding: 8px 12px; color: #e0f0f5;
+            font-size: 13px; font-weight: 600;
+            text-align: center;
+            transition: border-color 0.2s ease;
+            min-width: 0;
+        }
+        .pay-input:focus {
+            outline: none; border-color: #b8942c;
+        }
+        .soon-box {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(145deg, #1a2a30, #0f1a1c);
+            border-radius: 20px;
+            border: 1px dashed #3a6068;
+            margin-top: 20px;
+        }
+        .soon-title {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #f5c542, #d4a017, #f5c542);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoSweep 2s ease infinite;
+            margin-bottom: 14px;
+        }
+        .soon-sub {
+            font-size: 13px;
+            color: #8ab4b9;
+            line-height: 1.6;
+        }
+        .soon-emoji {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        /* ===== SETTINGS: DEVICE PICKER ===== */
+        .device-picker {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .device-option {
+            background: #102024;
+            border: 2px solid #2f4b52;
+            border-radius: 16px;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1),
+                        border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+        }
+        .device-option:active { transform: scale(0.96); }
+        .device-option.active {
+            border-color: #f5d742;
+            background: #1f3438;
+            box-shadow: 0 0 18px rgba(245, 215, 66, 0.35);
+        }
+        .device-preview {
+            width: 40px;
+            height: 68px;
+            border: 2px solid #6b8a92;
+            border-radius: 8px;
+            margin: 0 auto 8px auto;
+            background: #0a1418;
+            transition: border-color 0.2s ease;
+        }
+        .device-option.active .device-preview { border-color: #f5d742; }
+        .device-preview.tablet-preview {
+            width: 68px;
+            height: 52px;
+            border-radius: 6px;
+        }
+        .device-preview.square-preview {
+            width: 58px;
+            height: 58px;
+            border-radius: 6px;
+        }
+        .device-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e0f0f5;
+        }
+        .device-desc {
+            font-size: 10px;
+            color: #7f9ca3;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .device-option.active .device-name { color: #f5d742; }
+        .device-option.active .device-desc { color: #b8d0d6; }
+        @media (max-width: 360px) {
+            .device-picker { grid-template-columns: 1fr 1fr; }
+            .device-preview { width: 34px; height: 58px; }
+            .device-preview.tablet-preview { width: 58px; height: 44px; }
+            .device-preview.square-preview { width: 50px; height: 50px; }
+        }
+        /* ===== AVITO PRODUCT CARD ===== */
+        .avito-card {
+            background: linear-gradient(160deg, #1a2e33 0%, #142328 100%);
+            border-radius: 18px;
+            margin-bottom: 12px;
+            border: 1px solid #264249;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .avito-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            border-color: #3a6068;
+        }
+        .avito-img {
+            position: relative;
+            width: 100%;
+            height: 130px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .avito-img .bike-emoji {
+            font-size: 64px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+            transform: rotate(-8deg);
+            position: relative;
+            z-index: 2;
+        }
+        .avito-img::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.08) 0%, transparent 70%);
+        }
+        .avito-img .ground {
+            position: absolute;
+            bottom: 14px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: rgba(0,0,0,0.35);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .avito-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(10, 20, 24, 0.85);
+            color: #a8f0c0;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(168, 240, 192, 0.3);
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(4px);
+            z-index: 3;
+        }
+        .avito-cond {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(10, 20, 24, 0.85);
+            color: #b8d0d6;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            z-index: 3;
+        }
+        .avito-body {
+            padding: 12px 14px 14px 14px;
+        }
+        .avito-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #eef6f8;
+            margin-bottom: 2px;
+        }
+        .avito-sub {
+            font-size: 11px;
+            color: #7f9ca3;
+            margin-bottom: 8px;
+        }
+        .avito-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+        .avito-price {
+            font-size: 22px;
+            font-weight: 800;
+            color: #f5d742;
+            text-shadow: 0 0 12px rgba(245, 215, 66, 0.25);
+            font-variant-numeric: tabular-nums;
+        }
+        .avito-profit {
+            font-size: 11px;
+            font-weight: 700;
+            color: #a8f0c0;
+            background: rgba(42, 94, 58, 0.5);
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+        .avito-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            background: #0f1c20;
+            border-radius: 10px;
+            border: 1px solid #1f363c;
+        }
+        .avito-spec {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #b8d0d6;
+        }
+        .avito-spec span:first-child { color: #6b858c; }
+        .avito-spec span:last-child { color: #d9e6e9; font-weight: 600; }
+        .avito-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .avito-actions .btn-buy {
+            flex: 1;
+            background: linear-gradient(145deg, #97cf26, #6ba318);
+            color: white;
+            font-weight: 800;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+        }
+        .avito-actions .btn-buy:active {
+            transform: scale(0.95);
+            filter: brightness(1.15);
+        }
+        .avito-offer {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .avito-offer .input-offer {
+            flex: 1;
+            width: auto;
+        }
+        .avito-offer .btn-offer {
+            background: #2a4a52;
+            color: #e0f0f5;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+        }
+        .avito-offer .btn-offer:active {
+            transform: scale(0.93);
+            background: #35616b;
+        }
+
+        /* Чат торга при покупке питбайка */
+        .deal-chat-backdrop{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;animation:fadeUp .18s ease}
+        .deal-chat{width:min(100%,390px);max-height:88%;overflow:auto;background:linear-gradient(160deg,#17282c,#0d171a);border:1px solid #49636a;border-radius:20px;box-shadow:0 18px 60px #000b;padding:16px;color:#e8f1f2}
+        .deal-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+        .deal-chat-title{font-size:17px;font-weight:900;color:#f5c542}
+        .deal-chat-close{border:0;background:#293e43;color:#dce9e9;border-radius:10px;padding:7px 11px;font-size:18px}
+        .deal-bike-line{font-size:12px;color:#9fb8bd;margin-bottom:12px}
+        .deal-messages{display:flex;flex-direction:column;gap:9px;margin:10px 0 14px}
+        .deal-bubble{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.4}
+        .deal-bubble.seller{align-self:flex-start;background:#263f45;border:1px solid #3c6068;border-bottom-left-radius:4px}
+        .deal-bubble.buyer{align-self:flex-end;background:#36552b;border:1px solid #628b48;border-bottom-right-radius:4px}
+        .deal-sender{font-size:10px;color:#a7c1c6;margin-bottom:3px;font-weight:800}
+        .deal-price-control{background:#101e22;border:1px solid #2e484e;border-radius:13px;padding:12px;margin:10px 0}
+        .deal-price-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#b8cdd1;margin-bottom:8px}
+        .deal-price-value{font-size:21px;font-weight:900;color:#f5c542;text-align:center;margin:5px 0 8px}
+        .deal-price-control input[type=range]{width:100%;accent-color:#f5c542}
+        .deal-range-note{font-size:10px;color:#819da3;display:flex;justify-content:space-between;margin-top:5px}
+        .deal-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+        .deal-action{width:100%;border:0;border-radius:12px;padding:11px 12px;font-size:12px;font-weight:800;cursor:pointer}
+        .deal-action.primary{background:linear-gradient(145deg,#97cf26,#6ba318);color:#fff}
+        .deal-action.secondary{background:#2b454b;color:#e1eff1;border:1px solid #45636a}
+        .deal-action.danger{background:#512e2e;color:#ffdede;border:1px solid #784444}
+        .deal-status{font-size:12px;text-align:center;color:#a9c3c8;margin-top:9px;min-height:16px}
+
+    </style>
+</head>
+<body>
+<div class="phone" id="phoneFrame">
+    <div class="screen" id="app"></div>
+</div>
+<script>
+    // ===================== CONSTANTS =====================
+    const STORAGE_KEY = 'pitbike_tycoon_v2';
+    const DEVICE_KEY = 'pitbike_tycoon_device';
+    const SCREEN_EDGE_KEY = 'pitbike_tycoon_screen_edges';
+    const START_BALANCE = 15067;
+    const MIN_BIKE_PRICE = 10000;
+    const REFRESH_COST = 5000;
+    const CREDIT_LIMIT = 50000;
+    const CREDIT_RATE = 0.05;
+    const MARKET_REFRESH_MS = 2 * 60 * 1000;
+    const SHOP_REFRESH_MS = 2 * 60 * 1000;
+    const MAX_BIKES_IN_GARAGE = 8;
+    const TRANSFER_PREFIX = 'PBT1';
+    const RIDE_COOLDOWN_MS = 60 * 1000;
+    const RIDE_DURATION_MS = 45000;
+    const RIDE_MIN_REWARD = 100;
+    const RIDE_MAX_REWARD = 800;
+    const RIDE_LIVES = 3;
+
+    const BIKE_MODELS = [
+        { name: 'Kayo Basic 110', basePrice: 10000, engine: 110, condition: 'среднее', repairCost: 2200, paintCost: 900, sellBonus: 0.15 },
+        { name: 'Kayo Pro 125', basePrice: 14500, engine: 125, condition: 'хорошее', repairCost: 1800, paintCost: 1100, sellBonus: 0.18 },
+        { name: 'Stels 125', basePrice: 13200, engine: 125, condition: 'среднее', repairCost: 2400, paintCost: 850, sellBonus: 0.14 },
+        { name: 'Motoland 140', basePrice: 17800, engine: 140, condition: 'хорошее', repairCost: 2600, paintCost: 1200, sellBonus: 0.20 },
+        { name: 'Regulmoto 150', basePrice: 19400, engine: 150, condition: 'отличное', repairCost: 3000, paintCost: 1300, sellBonus: 0.22 },
+        { name: 'Kayo TT 150', basePrice: 21300, engine: 150, condition: 'хорошее', repairCost: 2800, paintCost: 1400, sellBonus: 0.24 },
+        { name: 'BSE 140', basePrice: 16800, engine: 140, condition: 'среднее', repairCost: 2500, paintCost: 1000, sellBonus: 0.16 },
+        { name: 'Avantis 125', basePrice: 12200, engine: 125, condition: 'среднее', repairCost: 2100, paintCost: 800, sellBonus: 0.13 },
+        { name: 'Kayo K2 150', basePrice: 24500, engine: 150, condition: 'отличное', repairCost: 3200, paintCost: 1600, sellBonus: 0.26 },
+        { name: 'Stels 140', basePrice: 15500, engine: 140, condition: 'хорошее', repairCost: 2300, paintCost: 1050, sellBonus: 0.17 },
+        { name: 'Motoland XR 125', basePrice: 13800, engine: 125, condition: 'среднее', repairCost: 2000, paintCost: 950, sellBonus: 0.15 },
+        { name: 'Regulmoto Sport 140', basePrice: 18200, engine: 140, condition: 'хорошее', repairCost: 2700, paintCost: 1150, sellBonus: 0.19 },
+    ];
+
+    // Цвета для карточек (по индексу модели)
+    const BIKE_COLORS = [
+        { from: '#3a3a3a', to: '#1a1a1a', accent: '#f5c542' },
+        { from: '#2d4a2a', to: '#1a2a18', accent: '#97cf26' },
+        { from: '#2a3a4a', to: '#182028', accent: '#6ba3d4' },
+        { from: '#4a2a3a', to: '#2a1820', accent: '#e07b8c' },
+        { from: '#4a3a1a', to: '#2a2008', accent: '#f0c040' },
+        { from: '#2a2a4a', to: '#181828', accent: '#8c7ae0' },
+        { from: '#3a2a1a', to: '#201808', accent: '#d4844a' },
+        { from: '#1a3a3a', to: '#082020', accent: '#4ac9c9' },
+        { from: '#4a1a1a', to: '#280808', accent: '#e05c5c' },
+        { from: '#2a4a3a', to: '#182820', accent: '#5cbf8a' },
+        { from: '#3a3a2a', to: '#202018', accent: '#bfbf5c' },
+        { from: '#2a1a3a', to: '#180a20', accent: '#a07ae0' },
+    ];
+
+    const PARTS = [
+        { id: 'piston', name: 'Поршень', price: 1200, effect: 'repair' },
+        { id: 'chain', name: 'Цепь ГРМ', price: 900, effect: 'repair' },
+        { id: 'oil', name: 'Масло моторное', price: 600, effect: 'repair' },
+        { id: 'spark', name: 'Свеча зажигания', price: 350, effect: 'repair' },
+        { id: 'brakes', name: 'Тормозные колодки', price: 750, effect: 'repair' },
+        { id: 'filter', name: 'Фильтр воздушный', price: 550, effect: 'repair' },
+        { id: 'shock', name: 'Амортизатор', price: 2200, effect: 'repair' },
+        { id: 'paint', name: 'Краска (баллон)', price: 500, effect: 'paint' },
+        { id: 'stickers', name: 'Набор наклеек', price: 400, effect: 'paint' },
+        { id: 'grips', name: 'Грипсы', price: 300, effect: 'paint' },
+    ];
+    const PAINT_PARTS_POOL = PARTS.filter(p => p.effect === 'paint');
+
+    // Каталог тюнинга FMTUN
+    const TUNING_PARTS = [
+        { id:'fmt_engine', type:'engine', name:'Спортивный карбюратор', price:4800, stat:'Мощность +12%', desc:'Более резкий отклик двигателя' },
+        { id:'fmt_exhaust', type:'exhaust', name:'Прямоточный глушитель', price:3600, stat:'Мощность +8%', desc:'Спортивный выхлоп' },
+        { id:'fmt_suspension', type:'suspension', name:'Усиленная подвеска', price:4200, stat:'Управление +15%', desc:'Лучше держит неровности' },
+        { id:'fmt_brakes', type:'brakes', name:'Спортивные тормоза', price:2900, stat:'Торможение +15%', desc:'Улучшенный контроль торможения' },
+        { id:'fmt_tires', type:'tires', name:'Кроссовая резина', price:3100, stat:'Сцепление +12%', desc:'Больше контроля на грунте' },
+        { id:'fmt_handlebar', type:'handlebar', name:'Алюминиевый руль', price:2200, stat:'Управление +7%', desc:'Лёгкий и прочный руль' },
+    ];
+
+    // ===================== DEVICE MODE =====================
+    let deviceMode = loadDeviceMode();
+    function loadDeviceMode() {
+        try {
+            const v = localStorage.getItem(DEVICE_KEY);
+            if (v === 'tablet') return 'tablet';
+            if (v === 'tablet-square') return 'tablet-square';
+            return 'phone';
+        } catch (e) { return 'phone'; }
+    }
+    function saveDeviceMode(mode) {
+        deviceMode = mode;
+        try { localStorage.setItem(DEVICE_KEY, mode); } catch (e) {}
+        applyDeviceMode();
+    applyScreenEdgeMode();
+    }
+    function applyDeviceMode() {
+        const frame = document.getElementById('phoneFrame');
+        if (!frame) return;
+        frame.classList.toggle('tablet', deviceMode === 'tablet');
+        frame.classList.toggle('tablet-square', deviceMode === 'tablet-square');
+    }
+
+    // Режим границ игрового экрана: обычная рамка или заполнение всего окна.
+    let screenEdgeMode = (() => {
+        try { const v = localStorage.getItem(SCREEN_EDGE_KEY); return ['full','custom'].includes(v) ? v : 'frame'; }
+        catch (e) { return 'frame'; }
+    })();
+    let screenBounds = (() => {
+        try { return Object.assign({width:90,height:90,x:0,y:0}, JSON.parse(localStorage.getItem('pitbike_tycoon_screen_bounds') || '{}')); }
+        catch (e) { return {width:90,height:90,x:0,y:0}; }
+    })();
+
+    function applyScreenEdgeMode() {
+        const frame = document.getElementById('phoneFrame');
+        if (!frame) return;
+        const custom = screenEdgeMode === 'custom';
+        frame.classList.toggle('edge-fullscreen', screenEdgeMode === 'full');
+        frame.classList.toggle('edge-custom', custom);
+        document.body.classList.toggle('edge-fullscreen-body', screenEdgeMode === 'full');
+        document.body.classList.toggle('edge-custom-body', custom);
+        if (custom) {
+            frame.style.setProperty('--custom-screen-width', screenBounds.width + 'vw');
+            frame.style.setProperty('--custom-screen-height', screenBounds.height + 'dvh');
+            frame.style.setProperty('--custom-screen-x', screenBounds.x + 'vw');
+            frame.style.setProperty('--custom-screen-y', screenBounds.y + 'vh');
+        } else {
+            ['--custom-screen-width','--custom-screen-height','--custom-screen-x','--custom-screen-y'].forEach(k => frame.style.removeProperty(k));
+        }
+        updateBoundaryPreview();
+    }
+
+    function updateBoundaryPreview() {
+        const preview = document.getElementById('boundaryPreviewFrame');
+        if (!preview) return;
+        preview.style.width = screenBounds.width + '%';
+        preview.style.height = screenBounds.height + '%';
+        preview.style.transform = `translate(${screenBounds.x/2}px, ${screenBounds.y/2}px)`;
+        ['width','height','x','y'].forEach(k => {
+            const out = document.getElementById('bound-' + k + '-value');
+            if (out) out.textContent = (k === 'x' || k === 'y' ? (screenBounds[k] > 0 ? '+' : '') + screenBounds[k] + '%' : screenBounds[k] + '%');
+            const input = document.getElementById('bound-' + k);
+            if (input) input.value = screenBounds[k];
+        });
+    }
+
+    function saveScreenEdgeMode(mode) {
+        screenEdgeMode = ['full','custom'].includes(mode) ? mode : 'frame';
+        try { localStorage.setItem(SCREEN_EDGE_KEY, screenEdgeMode); } catch (e) {}
+        applyScreenEdgeMode();
+    }
+
+    window.setScreenBound = function(key, value) {
+        if (!['width','height','x','y'].includes(key)) return;
+        screenBounds[key] = Number(value);
+        screenEdgeMode = 'custom';
+        try {
+            localStorage.setItem('pitbike_tycoon_screen_bounds', JSON.stringify(screenBounds));
+            localStorage.setItem(SCREEN_EDGE_KEY, 'custom');
+        } catch (e) {}
+        applyScreenEdgeMode();
+    };
+    window.resetScreenBounds = function() {
+        screenBounds = {width:90,height:90,x:0,y:0};
+        try { localStorage.setItem('pitbike_tycoon_screen_bounds', JSON.stringify(screenBounds)); } catch (e) {}
+        saveScreenEdgeMode('custom');
+        updateBoundaryPreview();
+        toast('Границы сброшены');
+    };
+
+    // ===================== STATE =====================
+    function defaultState() {
+        return {
+            balance: START_BALANCE,
+            credit: 0,
+            creditDays: 0,
+            bikes: [],
+            inventory: [],
+            history: [],
+            salesCount: 0,
+            market: [],
+            shop: [],
+            lastMarketRefresh: Date.now(),
+            lastShopRefresh: Date.now(),
+            nextBikeId: 1,
+            taxesPaid: 0,
+            lastRideTime: 0,
+            totalRides: 0,
+            rideEarnings: 0,
+            bestScore: 0,
+            blackMarket: [],
+            auctions: [],
+            casinoScore: 0,
+            casinoPlays: 0,
+            tuningInventory: [],
+        };
+    }
+    let state = loadState();
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) { const parsed = JSON.parse(raw); return { ...defaultState(), ...parsed }; }
+        } catch (e) { console.warn('load error', e); }
+        return defaultState();
+    }
+    function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ===================== UTILS =====================
+    function formatMoney(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+    function formatTime(ms) {
+        if (ms <= 0) return '00:00';
+        const totalSec = Math.floor(ms / 1000);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function toast(msg) {
+        const existing = document.querySelectorAll('.toast');
+        if (existing.length >= 3) existing[0].remove();
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2800);
+    }
+    function animateNumber(el, from, to, duration = 450) {
+        const start = performance.now();
+        function tick(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = formatMoney(Math.round(from + (to - from) * eased));
+            if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    }
+    function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function pickN(arr, n) {
+        const copy = [...arr]; const out = [];
+        for (let i = 0; i < n && copy.length; i++) {
+            const idx = Math.floor(Math.random() * copy.length);
+            out.push(copy.splice(idx, 1)[0]);
+        }
+        return out;
+    }
+    function getModelColor(modelName) {
+        const idx = BIKE_MODELS.findIndex(m => m.name === modelName);
+        return BIKE_COLORS[idx >= 0 ? idx % BIKE_COLORS.length : 0];
+    }
+
+    // ===================== TRANSFER CODE =====================
+    function checksum(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+        return h.toString(36);
+    }
+    function generateTransferCode() {
+        const compact = {
+            v: 2,
+            b: state.balance, c: state.credit, cd: state.creditDays,
+            sc: state.salesCount, tp: state.taxesPaid, nb: state.nextBikeId,
+            bk: state.bikes.map(b => ({
+                id: b.id, n: b.name, e: b.engine, bp: b.buyPrice,
+                r: b.repaired ? 1 : 0, p: b.painted ? 1 : 0,
+                np: (b.neededPaintParts || []).map(x => [x.id, x.have ? 1 : 0]),
+                sb: b.sellBonus, cond: b.condition, cp: b.conditionPct ?? (b.repaired ? 100 : 60), rc: b.repairCost || 0,
+            })),
+            inv: (state.inventory || []).map(i => [i.id, i.name, i.price]),
+            h: state.history.slice(0, 30).map(x => [x.type, x.desc, x.amount, x.time]),
+            lrt: state.lastRideTime, tr: state.totalRides, re: state.rideEarnings, bs: state.bestScore,
+            ts: Date.now(),
+        };
+        const json = JSON.stringify(compact);
+        const b64 = btoa(unescape(encodeURIComponent(json)));
+        return `${TRANSFER_PREFIX}.${b64}.${checksum(b64)}`;
+    }
+    function parseTransferCode(code) {
+        const trimmed = (code || '').trim();
+        if (!trimmed) return { error: 'Код пустой' };
+        const parts = trimmed.split('.');
+        if (parts.length !== 3) return { error: 'Неверный формат кода' };
+        const [prefix, b64, chk] = parts;
+        if (prefix !== TRANSFER_PREFIX) return { error: 'Неизвестная версия кода' };
+        if (checksum(b64) !== chk) return { error: 'Контрольная сумма не совпадает — код повреждён' };
+        let json;
+        try { json = decodeURIComponent(escape(atob(b64))); }
+        catch (e) { return { error: 'Ошибка декодирования base64' }; }
+        let data;
+        try { data = JSON.parse(json); }
+        catch (e) { return { error: 'Ошибка разбора JSON' }; }
+        if (!data || typeof data !== 'object') return { error: 'Некорректные данные' };
+        return { data };
+    }
+    function applyTransferCode(code) {
+        const res = parseTransferCode(code);
+        if (res.error) { toast(res.error); return false; }
+        const d = res.data;
+        const newState = defaultState();
+        newState.balance = Number(d.b) || 0;
+        newState.credit = Number(d.c) || 0;
+        newState.creditDays = Number(d.cd) || 0;
+        newState.salesCount = Number(d.sc) || 0;
+        newState.taxesPaid = Number(d.tp) || 0;
+        newState.nextBikeId = Number(d.nb) || 1;
+        newState.lastRideTime = Number(d.lrt) || 0;
+        newState.totalRides = Number(d.tr) || 0;
+        newState.rideEarnings = Number(d.re) || 0;
+        newState.bestScore = Number(d.bs) || 0;
+        newState.bikes = (d.bk || []).map(b => ({
+            id: b.id, name: b.n, engine: b.e, buyPrice: b.bp,
+            repaired: b.r === 1, painted: b.p === 1,
+            neededRepairParts: [],
+            neededPaintParts: (b.np || []).map(([id, have]) => {
+                const base = PARTS.find(p => p.id === id);
+                return { id, name: base?.name || id, price: base?.price || 0, have: have === 1 };
+            }),
+            sellBonus: b.sb, condition: b.cond, conditionPct: Number(b.cp ?? (b.r === 1 ? 100 : 60)), repairCost: Number(b.rc || 0),
+        }));
+        newState.inventory = (d.inv || []).map(([id, name, price]) => ({ id, name, price }));
+        newState.history = (d.h || []).map(([type, desc, amount, time]) => ({ type, desc, amount, time }));
+        newState.market = []; newState.shop = [];
+        newState.lastMarketRefresh = 0; newState.lastShopRefresh = 0;
+        state = newState;
+        saveState();
+        refreshMarket(true); refreshShop(true);
+        saveState();
+        return true;
+    }
+
+    // ===================== MARKET / SHOP =====================
+    function generateMarketItem() {
+        const model = BIKE_MODELS[Math.floor(Math.random() * BIKE_MODELS.length)];
+        const variance = 0.85 + Math.random() * 0.4;
+        const conditions = [
+            { name: 'критическое', pct: 10, factor: 0.34 },
+            { name: 'плохое', pct: 25, factor: 0.46 },
+            { name: 'удовлетворительное', pct: 45, factor: 0.60 },
+            { name: 'хорошее', pct: 65, factor: 0.76 },
+            { name: 'отличное', pct: 85, factor: 0.91 },
+            { name: 'новое', pct: 100, factor: 1.12 }
+        ];
+        const roll = Math.random();
+        const condition = roll < .10 ? conditions[0] : roll < .25 ? conditions[1] :
+            roll < .48 ? conditions[2] : roll < .70 ? conditions[3] :
+            roll < .88 ? conditions[4] : conditions[5];
+        const price = Math.max(3500, Math.round(model.basePrice * variance * condition.factor / 100) * 100);
+        const repairCost = Math.round(model.repairCost * (100 - condition.pct) / 65 * (0.85 + Math.random() * 0.3));
+        return {
+            id: 'm_' + Math.random().toString(36).slice(2, 10),
+            modelName: model.name, engine: model.engine, condition: condition.name,
+            conditionPct: condition.pct, price,
+            repairCost: condition.pct >= 100 ? 0 : Math.max(500, repairCost),
+            paintCost: Math.round(model.paintCost * (0.8 + Math.random() * 0.4)),
+            sellBonus: model.sellBonus,
+            minAccept: Math.round(price * 0.75),
+        };
+    }
+    function generateNeededPaintParts(count) {
+        const chosen = pickN(PAINT_PARTS_POOL, Math.min(count, PAINT_PARTS_POOL.length));
+        return chosen.map(p => ({ id: p.id, name: p.name, price: p.price, have: false }));
+    }
+    function refreshMarket(force = false) {
+        const now = Date.now();
+        if (force || now - state.lastMarketRefresh >= MARKET_REFRESH_MS || state.market.length === 0) {
+            const count = 4 + Math.floor(Math.random() * 3);
+            state.market = Array.from({ length: count }, () => generateMarketItem());
+            state.lastMarketRefresh = now;
+        }
+        return state.market;
+    }
+    function refreshShop(force = false) {
+        const now = Date.now();
+        if (force || now - state.lastShopRefresh >= SHOP_REFRESH_MS || state.shop.length === 0) {
+            const neededPaintIds = new Set();
+            state.bikes.forEach(b => {
+                if (!b.painted) b.neededPaintParts?.forEach(p => { if (!p.have) neededPaintIds.add(p.id); });
+            });
+            let pool = [];
+            neededPaintIds.forEach(id => {
+                const base = PARTS.find(p => p.id === id);
+                if (base) pool.push({ ...base, _need: 'paint' });
+            });
+            const extras = PARTS.filter(p => !pool.find(x => x.id === p.id));
+            const extraCount = Math.max(0, 5 + Math.floor(Math.random() * 3) - pool.length);
+            pool = pool.concat(pickN(extras, extraCount));
+            pool.sort(() => Math.random() - 0.5);
+            state.shop = pool.map(p => ({
+                ...p,
+                id: 'shop_' + p.id + '_' + Math.random().toString(36).slice(2, 6),
+                baseId: p.id,
+            }));
+            state.lastShopRefresh = now;
+        }
+        return state.shop;
+    }
+    setInterval(() => {
+        if (Date.now() - state.lastMarketRefresh >= MARKET_REFRESH_MS) {
+            refreshMarket(true); saveState();
+            if (currentPanel === 'avito') render();
+        }
+    }, 10000);
+    setInterval(() => {
+        if (Date.now() - state.lastShopRefresh >= SHOP_REFRESH_MS) {
+            refreshShop(true); saveState();
+            if (currentPanel === 'ozon') render();
+        }
+    }, 10000);
+
+    // ===================== OPERATIONS =====================
+    function addHistory(type, desc, amount) {
+        state.history.unshift({ type, desc, amount, time: Date.now() });
+        if (state.history.length > 100) state.history.pop();
+    }
+    function changeBalance(delta) {
+        const old = state.balance;
+        state.balance += delta;
+        if (state.balance < 0) state.balance = 0;
+        saveState();
+        const badge = document.querySelector('.balance-badge span:last-child');
+        if (badge) {
+            animateNumber(badge, old, state.balance, 400);
+            const parent = badge.parentElement;
+            parent.classList.add('flash');
+            setTimeout(() => parent.classList.remove('flash'), 400);
+        }
+    }
+    function getTaxAmount() {
+        if (state.salesCount === 0) return 0;
+        return 500 + state.salesCount * 300;
+    }
+    function payTaxes() {
+        const tax = getTaxAmount();
+        if (tax <= 0) { toast('Налогов нет'); return; }
+        if (state.balance < tax) { toast('Недостаточно средств'); return; }
+        changeBalance(-tax);
+        state.taxesPaid += tax;
+        state.salesCount = 0;
+        addHistory('tax', 'Уплата налогов', -tax);
+        saveState();
+        toast(`Налоги уплачены: ${formatMoney(tax)}`);
+        render();
+    }
+    function takeCredit(amount) {
+        if (state.credit > 0) { toast('У вас уже есть активный кредит'); return; }
+        if (amount < 1000 || amount > CREDIT_LIMIT) { toast('Сумма кредита от 1 000 до 50 000 ₽'); return; }
+        state.credit = amount;
+        state.creditDays = 0;
+        changeBalance(amount);
+        addHistory('credit', `Получен кредит`, amount);
+        saveState();
+        toast(`Кредит ${formatMoney(amount)} получен`);
+        render();
+    }
+    function repayCreditFull() {
+        if (state.credit <= 0) { toast('Нет активного кредита'); return; }
+        const debt = Math.round(state.credit * (1 + CREDIT_RATE * state.creditDays));
+        if (state.balance < debt) { toast('Недостаточно средств для погашения'); return; }
+        changeBalance(-debt);
+        addHistory('credit', 'Погашение кредита (полное)', -debt);
+        state.credit = 0; state.creditDays = 0;
+        saveState();
+        toast(`Кредит погашен: ${formatMoney(debt)}`);
+        render();
+    }
+    function payCreditPart(amount) {
+        if (state.credit <= 0) { toast('Нет активного кредита'); return; }
+        const debt = Math.round(state.credit * (1 + CREDIT_RATE * state.creditDays));
+        if (!amount || amount <= 0) { toast('Введите сумму'); return; }
+        if (amount > debt) { toast('Сумма больше долга — используйте «Погасить всё»'); return; }
+        if (state.balance < amount) { toast('Недостаточно средств'); return; }
+
+        const interest = debt - state.credit;
+        let payInterest = Math.min(amount, interest);
+        let payPrincipal = amount - payInterest;
+        let newCredit = state.credit - payPrincipal;
+        if (newCredit < 0) newCredit = 0;
+
+        changeBalance(-amount);
+        state.credit = newCredit;
+        if (state.credit === 0) state.creditDays = 0;
+
+        addHistory('credit', `Погашение кредита (${formatMoney(amount)})`, -amount);
+        saveState();
+
+        if (state.credit === 0) {
+            toast(`Кредит полностью погашен: ${formatMoney(amount)}`);
+        } else {
+            const newDebt = Math.round(state.credit * (1 + CREDIT_RATE * state.creditDays));
+            toast(`Оплачено ${formatMoney(amount)}. Остаток долга: ${formatMoney(newDebt)}`);
+        }
+        render();
+    }
+    setInterval(() => {
+        if (state.credit > 0) {
+            state.creditDays += 1;
+            saveState();
+            if (currentPanel === 'bank') render();
+        }
+    }, 60000);
+
+    function makeRepairRequirements(conditionPct) {
+        const pool = PARTS.filter(p => p.effect === 'repair');
+        const count = conditionPct <= 15 ? 4 : conditionPct <= 35 ? 3 : conditionPct <= 60 ? 2 : 1;
+        return pickN(pool, count).map(p => ({ id: p.id, name: p.name, price: p.price }));
+    }
+    function ensureRepairRequirements(bike) {
+        if (!Array.isArray(bike.neededRepairParts) || bike.neededRepairParts.length === 0) {
+            bike.neededRepairParts = makeRepairRequirements(Number(bike.conditionPct ?? 100));
+        }
+        return bike.neededRepairParts;
+    }
+    function inventoryCount(partId) { return state.inventory.filter(p => p.id === partId).length; }
+
+    function createBikeFromMarket(marketItem, finalPrice) {
+        const needPaint = Math.random() < 0.7;
+        const paintPartsCount = needPaint ? randInt(1, 2) : 0;
+        const conditionPct = Number(marketItem.conditionPct ?? 100);
+        return {
+            id: state.nextBikeId++,
+            name: marketItem.modelName, engine: marketItem.engine,
+            buyPrice: finalPrice, repaired: conditionPct >= 100, painted: false,
+            conditionPct, repairCost: Number(marketItem.repairCost || 0),
+            neededRepairParts: conditionPct < 100 ? makeRepairRequirements(conditionPct) : [],
+            neededPaintParts: generateNeededPaintParts(paintPartsCount),
+            sellBonus: marketItem.sellBonus, condition: marketItem.condition,
+            paintCost: marketItem.paintCost,
+        };
+    }
+    function buyBike(marketItem) {
+        if (state.balance < marketItem.price) { toast('Недостаточно средств'); return; }
+        if (state.bikes.length >= MAX_BIKES_IN_GARAGE) { toast('Гараж переполнен (макс. 8)'); return; }
+        if (marketItem.price < marketItem.minAccept) {
+            toast('Продавец отказался (слишком низкая цена)'); return;
+        }
+        changeBalance(-marketItem.price);
+        const bike = createBikeFromMarket(marketItem, marketItem.price);
+        state.bikes.push(bike);
+        state.market = state.market.filter(m => m.id !== marketItem.id);
+        addHistory('buy', `Куплен ${bike.name}`, -marketItem.price);
+        saveState();
+        toast(`Куплен ${bike.name} за ${formatMoney(marketItem.price)}`);
+        render();
+    }
+    function makeOffer(marketItem, offerPrice) {
+        if (!offerPrice || offerPrice <= 0) { toast('Введите корректную цену'); return; }
+        if (state.balance < offerPrice) { toast('Недостаточно средств'); return; }
+        if (state.bikes.length >= MAX_BIKES_IN_GARAGE) { toast('Гараж переполнен'); return; }
+        if (offerPrice < marketItem.minAccept) {
+            toast(`Продавец отказался: слишком низкое предложение (мин. ${formatMoney(marketItem.minAccept)})`);
+            return;
+        }
+        changeBalance(-offerPrice);
+        const bike = createBikeFromMarket(marketItem, offerPrice);
+        state.bikes.push(bike);
+        state.market = state.market.filter(m => m.id !== marketItem.id);
+        addHistory('buy', `Куплен ${bike.name} (торг)`, -offerPrice);
+        saveState();
+        toast(`Сделка состоялась! ${bike.name} за ${formatMoney(offerPrice)}`);
+        render();
+    }
+
+    let activeDeal = null;
+
+    function closeDealChat() {
+        const el = document.getElementById('deal-chat-backdrop');
+        if (el) el.remove();
+        activeDeal = null;
+    }
+
+    function dealChatBubble(sender, message, side) {
+        return `<div class="deal-bubble ${side}"><div class="deal-sender">${sender}</div>${message}</div>`;
+    }
+
+    function renderDealChat() {
+        if (!activeDeal) return;
+        const d = activeDeal;
+        const item = d.item;
+        const currentAsk = d.stage === 'counter' ? d.sellerPrice : item.price;
+        const floor = Math.max(1, item.minAccept || 1);
+        const maxDiscount = Math.min(5000, Math.max(0, currentAsk - floor));
+        const discount = Math.min(d.discount || 0, maxDiscount);
+        const proposed = Math.max(floor, currentAsk - discount);
+        const backdrop = document.getElementById('deal-chat-backdrop');
+        const messages = d.messages.map(m => dealChatBubble(m.sender, m.text, m.side)).join('');
+        backdrop.innerHTML = `
+            <div class="deal-chat" role="dialog" aria-modal="true">
+                <div class="deal-chat-head">
+                    <div class="deal-chat-title">ЧАТ С ПРОДАВЦОМ</div>
+                    <button class="deal-chat-close" onclick="closeDealChat()" aria-label="Закрыть">×</button>
+                </div>
+                <div class="deal-bike-line">🏍️ ${item.modelName} · ${item.engine} cc</div>
+                <div class="deal-messages">${messages}</div>
+                ${d.stage === 'done' ? `
+                    <div class="deal-status">${d.status || ''}</div>
+                    <div class="deal-actions">
+                        <button class="deal-action secondary" onclick="closeDealChat()">Закрыть чат</button>
+                    </div>
+                ` : `
+                    <div class="deal-price-control">
+                        <div class="deal-price-head"><span>${d.stage === 'counter' ? 'Цена продавца' : 'Цена продавца'}</span><strong>${formatMoney(currentAsk)}</strong></div>
+                        <div class="deal-price-value" id="deal-price-value">${formatMoney(proposed)}</div>
+                        <input id="deal-discount-slider" type="range" min="0" max="${maxDiscount}" step="500" value="${discount}" oninput="updateDealDiscount(this.value)">
+                        <div class="deal-range-note"><span>Без скидки</span><span>Скидка до ${formatMoney(maxDiscount)}</span></div>
+                    </div>
+                    <div class="deal-actions">
+                        <button class="deal-action primary" onclick="sendDealOffer()">${d.stage === 'counter'
+                            ? `ОТКАЖУСЬ ОТ ЦЕНЫ ${formatMoney(currentAsk)} — МОЯ ЦЕНА ${formatMoney(proposed)}`
+                            : `Я ПРЕДЛАГАЮ СВОЮ ЦЕНУ ${formatMoney(proposed)}`}</button>
+                        <button class="deal-action danger" onclick="declineDeal()">СПАСИБО, ОТКАЖУСЬ</button>
+                    </div>
+                    <div class="deal-status">Можно снизить цену максимум на 5 000 ₽</div>
+                `}
+            </div>`;
+    }
+
+    function openDealChat(marketItem) {
+        if (!marketItem) return;
+        if (state.bikes.length >= MAX_BIKES_IN_GARAGE) {
+            toast('Гараж переполнен (макс. 8)');
+            return;
+        }
+        activeDeal = {
+            item: marketItem,
+            stage: 'first',
+            sellerPrice: marketItem.price,
+            discount: 0,
+            messages: [{
+                sender: 'Продавец',
+                text: `Здравствуйте! Продаю ${marketItem.modelName} за ${formatMoney(marketItem.price)}. Готовы договориться о цене?`,
+                side: 'seller'
+            }]
+        };
+        let backdrop = document.getElementById('deal-chat-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'deal-chat-backdrop';
+            backdrop.className = 'deal-chat-backdrop';
+            backdrop.addEventListener('click', e => {
+                if (e.target === backdrop) closeDealChat();
+            });
+            document.body.appendChild(backdrop);
+        }
+        renderDealChat();
+    }
+
+    window.updateDealDiscount = function(value) {
+        if (!activeDeal) return;
+        activeDeal.discount = Number(value) || 0;
+        const ask = activeDeal.stage === 'counter' ? activeDeal.sellerPrice : activeDeal.item.price;
+        const floor = Math.max(1, activeDeal.item.minAccept || 1);
+        const proposed = Math.max(floor, ask - activeDeal.discount);
+        const priceEl = document.getElementById('deal-price-value');
+        if (priceEl) priceEl.textContent = formatMoney(proposed);
+        const btn = document.querySelector('#deal-chat-backdrop .deal-action.primary');
+        if (btn) btn.textContent = activeDeal.stage === 'counter'
+            ? `ОТКАЖУСЬ ОТ ЦЕНЫ ${formatMoney(ask)} — МОЯ ЦЕНА ${formatMoney(proposed)}`
+            : `Я ПРЕДЛАГАЮ СВОЮ ЦЕНУ ${formatMoney(proposed)}`;
+    };
+
+    function finishDealPurchase(price, negotiated) {
+        const item = activeDeal && activeDeal.item;
+        if (!item) return;
+        if (state.balance < price) {
+            activeDeal.messages.push({sender:'Продавец', text:'Похоже, у вас не хватает денег на эту покупку.', side:'seller'});
+            activeDeal.stage = 'done';
+            activeDeal.status = 'Сделка не состоялась: недостаточно средств.';
+            renderDealChat();
+            return;
+        }
+        if (state.bikes.length >= MAX_BIKES_IN_GARAGE) {
+            activeDeal.stage = 'done';
+            activeDeal.status = 'Гараж переполнен.';
+            renderDealChat();
+            return;
+        }
+        changeBalance(-price);
+        const bike = createBikeFromMarket(item, price);
+        state.bikes.push(bike);
+        state.market = state.market.filter(m => m.id !== item.id);
+        addHistory('buy', `Куплен ${bike.name}${negotiated ? ' (торг)' : ''}`, -price);
+        saveState();
+        activeDeal.messages.push({sender:'Продавец', text:`Договорились! ${bike.name} ваш за ${formatMoney(price)}. Спасибо за покупку!`, side:'seller'});
+        activeDeal.stage = 'done';
+        activeDeal.status = `Покупка оформлена за ${formatMoney(price)}.`;
+        renderDealChat();
+        render();
+    }
+
+    window.sendDealOffer = function() {
+        if (!activeDeal || activeDeal.stage === 'done') return;
+        const d = activeDeal;
+        const ask = d.stage === 'counter' ? d.sellerPrice : d.item.price;
+        const floor = Math.max(1, d.item.minAccept || 1);
+        const discount = Math.min(5000, Math.max(0, Number(d.discount) || 0));
+        const offer = Math.max(floor, ask - discount);
+        d.messages.push({sender:'Вы', text:`Предлагаю ${formatMoney(offer)}.`, side:'buyer'});
+
+        if (d.stage === 'first') {
+            if (offer >= floor) {
+                const discountFromList = d.item.price - offer;
+                if (discountFromList <= 2500 || Math.random() < 0.45) {
+                    finishDealPurchase(offer, discountFromList > 0);
+                    return;
+                }
+            }
+            const counter = Math.max(floor, Math.min(d.item.price, Math.max(offer + 500, d.item.price - randInt(500, 2000))));
+            d.sellerPrice = counter;
+            d.stage = 'counter';
+            d.discount = 0;
+            d.messages.push({
+                sender:'Продавец',
+                text:`За такую цену не готов отдать. Могу уступить и продать за ${formatMoney(counter)}. Это моя встречная цена. Что скажете?`,
+                side:'seller'
+            });
+            renderDealChat();
+            return;
+        }
+
+        if (offer >= floor && offer <= d.sellerPrice) {
+            finishDealPurchase(offer, true);
+            return;
+        }
+        d.messages.push({sender:'Продавец', text:`Ниже ${formatMoney(floor)} продать не могу. Если устроит эта цена — договоримся.`, side:'seller'});
+        d.sellerPrice = floor;
+        d.discount = 0;
+        renderDealChat();
+    };
+
+    window.declineDeal = function() {
+        if (!activeDeal) return;
+        const name = activeDeal.item.modelName;
+        closeDealChat();
+        toast(`Вы отказались от ${name}. Ищите другой питбайк на рынке.`);
+    };
+
+    function paintBike(bikeId) {
+        const bike = state.bikes.find(b => b.id === bikeId);
+        if (!bike) return;
+        if (bike.painted) { toast('Уже покрашен'); return; }
+        if (bike.neededPaintParts.length === 0) { toast('Для покраски нужны детали'); return; }
+        const missing = bike.neededPaintParts.filter(p => !p.have);
+        if (missing.length > 0) { toast(`Не хватает: ${missing.map(p => p.name).join(', ')}`); return; }
+        bike.painted = true;
+        addHistory('paint', `Покраска ${bike.name}`, 0);
+        saveState();
+        toast(`Покраска выполнена: ${bike.name}`);
+        render();
+    }
+    function repairRideBike(bikeId) {
+        const bike = state.bikes.find(b => b.id === bikeId);
+        if (!bike) return;
+        if (bike.repaired && Number(bike.conditionPct ?? 100) >= 100) { toast('Питбайк уже исправен'); return; }
+        const required = ensureRepairRequirements(bike);
+        const missing = required.filter(part => inventoryCount(part.id) < 1);
+        if (missing.length) {
+            toast('Не хватает деталей: ' + missing.map(p => p.name).join(', '));
+            return;
+        }
+        required.forEach(part => {
+            const index = state.inventory.findIndex(item => item.id === part.id);
+            if (index >= 0) state.inventory.splice(index, 1);
+        });
+        bike.conditionPct = 100;
+        bike.condition = 'отличное';
+        bike.repaired = true;
+        bike.repairCost = 0;
+        bike.neededRepairParts = [];
+        addHistory('repair', `Отремонтирован ${bike.name} с заменой деталей`, 0);
+        saveState();
+        toast(`${bike.name} восстановлен! Детали списаны со склада`);
+        render();
+    }
+    function sellBike(bikeId) {
+        const bike = state.bikes.find(b => b.id === bikeId);
+        if (!bike) return;
+        let base = bike.buyPrice;
+        let bonus = 0;
+        if (bike.repaired) bonus += 0.25;
+        if (bike.painted) bonus += 0.15;
+        bonus += (bike.tuning || []).length * 0.04;
+        const sellPrice = Math.round(base * (1 + bike.sellBonus + bonus) / 100) * 100;
+        changeBalance(sellPrice);
+        state.salesCount += 1;
+        addHistory('sell', `Продан ${bike.name}`, sellPrice);
+        state.bikes = state.bikes.filter(b => b.id !== bikeId);
+        saveState();
+        toast(`Продан ${bike.name} за ${formatMoney(sellPrice)}`);
+        render();
+    }
+    function paidRefreshMarket() {
+        if (state.balance < REFRESH_COST) { toast('Недостаточно средств'); return; }
+        changeBalance(-REFRESH_COST);
+        refreshMarket(true);
+        addHistory('refresh', 'Обновление рынка (платно)', -REFRESH_COST);
+        saveState();
+        toast('Рынок обновлён');
+        render();
+    }
+    function paidRefreshShop() {
+        if (state.balance < REFRESH_COST) { toast('Недостаточно средств'); return; }
+        changeBalance(-REFRESH_COST);
+        refreshShop(true);
+        addHistory('refresh', 'Обновление магазина (платно)', -REFRESH_COST);
+        saveState();
+        toast('Магазин обновлён');
+        render();
+    }
+    function buyPart(part) {
+        if (state.balance < part.price) { toast('Недостаточно средств'); return; }
+        changeBalance(-part.price);
+        let applied = false;
+        for (const bike of state.bikes) {
+            if (!bike.painted) {
+                const need = bike.neededPaintParts.find(p => p.id === part.baseId && !p.have);
+                if (need) {
+                    need.have = true; applied = true;
+                    addHistory('buy', `Куплена деталь: ${part.name} (для ${bike.name})`, -part.price);
+                    break;
+                }
+            }
+        }
+        if (!applied) {
+            state.inventory.push({ id: part.baseId, name: part.name, price: part.price });
+            addHistory('buy', `Куплена деталь: ${part.name} (в инвентарь)`, -part.price);
+        }
+        state.shop = state.shop.filter(p => p.id !== part.id);
+        saveState();
+        toast(applied ? `Куплено: ${part.name}` : `Куплено: ${part.name} (в инвентарь)`);
+        render();
+    }
+
+    // ===================== BLACK MARKET =====================
+    function refreshBlackMarket(force = false) {
+        if (force || !state.blackMarket || !state.blackMarket.length) {
+            state.blackMarket = [];
+            for (let i = 0; i < 5; i++) {
+                if (Math.random() < 0.55) {
+                    const part = PARTS[Math.floor(Math.random() * PARTS.length)];
+                    state.blackMarket.push({ id:'bm_'+Math.random().toString(36).slice(2,9), kind:'part', baseId:part.id, name:part.name, price:Math.max(100, Math.round(part.price * (0.45 + Math.random()*0.2))), effect:part.effect });
+                } else {
+                    const model = BIKE_MODELS[Math.floor(Math.random()*BIKE_MODELS.length)];
+                    const pct = [10,25,45,65,85,100][randInt(0,5)];
+                    const cond = pct===10?'критическое':pct===25?'плохое':pct===45?'удовлетворительное':pct===65?'хорошее':pct===85?'отличное':'новое';
+                    state.blackMarket.push({ id:'bm_'+Math.random().toString(36).slice(2,9), kind:'bike', modelName:model.name, engine:model.engine, condition:cond, conditionPct:pct, repairCost:pct===100?0:Math.max(500,Math.round(model.repairCost*(100-pct)/65)), paintCost:model.paintCost, sellBonus:model.sellBonus, price:Math.max(2500,Math.round(model.basePrice*(0.38+Math.random()*0.22)*(pct/100+0.35)/100)*100) });
+                }
+            }
+            saveState();
+        }
+        return state.blackMarket;
+    }
+    function buyBlackMarketItem(id) {
+        const item = (state.blackMarket || []).find(x => x.id === id);
+        if (!item) return;
+        if (state.balance < item.price) { toast('Недостаточно денег'); return; }
+        if (item.kind === 'bike' && state.bikes.length >= MAX_BIKES_IN_GARAGE) { toast('Гараж переполнен'); return; }
+        changeBalance(-item.price);
+        const roll = Math.random();
+        if (roll < 0.50) {
+            addHistory('blackmarket', `Чёрный рынок: пустая коробка (${item.name || item.modelName})`, -item.price);
+            toast('Обман! В коробке ничего не оказалось. Деньги потеряны');
+        } else if (roll < 0.60) {
+            addHistory('blackmarket', `Чёрный рынок: продавец удалил аккаунт (${item.name || item.modelName})`, -item.price);
+            toast('Продавец удалил аккаунт и забрал деньги!');
+        } else {
+            if (item.kind === 'part') {
+                const base = PARTS.find(p => p.id === item.baseId);
+                state.inventory.push({ id:item.baseId, name:base ? base.name : item.name, price:item.price });
+                addHistory('blackmarket', `Получена деталь с чёрного рынка: ${item.name}`, -item.price);
+                toast('Товар пришёл! Деталь добавлена на склад');
+            } else {
+                const bike = createBikeFromMarket(item, item.price);
+                state.bikes.push(bike);
+                addHistory('blackmarket', `Получен ${bike.name} с чёрного рынка`, -item.price);
+                toast('Товар пришёл! Питбайк в гараже');
+            }
+        }
+        state.blackMarket = state.blackMarket.filter(x => x.id !== id);
+        saveState(); render();
+    }
+
+    // ===================== AUCTION =====================
+    function refreshAuctions(force = false) {
+        if (force || !state.auctions || !state.auctions.length || state.auctions.every(a => a.endAt < Date.now() - 60000)) {
+            state.auctions = Array.from({length:4}, () => {
+                const model = BIKE_MODELS[randInt(0, BIKE_MODELS.length-1)];
+                const pct = [25,45,65,85,100][randInt(0,4)];
+                const condition = pct===25?'плохое':pct===45?'удовлетворительное':pct===65?'хорошее':pct===85?'отличное':'новое';
+                const start = Math.max(2500, Math.round(model.basePrice*(pct/100+0.25)*0.45/100)*100);
+                return { id:'auc_'+Math.random().toString(36).slice(2,9), modelName:model.name, engine:model.engine, condition, conditionPct:pct, repairCost:pct===100?0:Math.max(500,Math.round(model.repairCost*(100-pct)/65)), paintCost:model.paintCost, sellBonus:model.sellBonus, currentBid:start, minIncrement:500, highestBidder:'Участник', playerHigh:false, endAt:Date.now()+120000 };
+            });
+            saveState();
+        }
+        const now = Date.now();
+        state.auctions.forEach(a => {
+            if (a.playerHigh && a.npcNextBidAt && now >= a.npcNextBidAt && now < a.endAt) {
+                a.currentBid += a.minIncrement; a.highestBidder = 'Участник'; a.playerHigh = false;
+                a.npcNextBidAt = now + randInt(12000, 28000);
+            }
+        });
+        return state.auctions;
+    }
+    function placeAuctionBid(id) {
+        const auction = (state.auctions || []).find(a => a.id === id);
+        if (!auction || auction.endAt <= Date.now()) { toast('Аукцион уже завершён'); return; }
+        const input = document.getElementById('bid-'+id);
+        const bid = Number(input && input.value);
+        const minimum = auction.currentBid + auction.minIncrement;
+        if (!Number.isFinite(bid) || bid < minimum) { toast('Минимальная ставка: '+formatMoney(minimum)); return; }
+        if (bid > state.balance) { toast('На балансе не хватает денег'); return; }
+        auction.currentBid = bid;
+        auction.highestBidder = 'Вы';
+        auction.playerHigh = true;
+        auction.npcNextBidAt = Date.now() + randInt(15000, 35000);
+        addHistory('auction', `Ставка на ${auction.modelName}`, 0);
+        saveState(); render();
+        toast('Ваша ставка принята! Следите за торгами');
+    }
+    function claimAuctionBike(id) {
+        const auction = (state.auctions || []).find(a => a.id === id);
+        if (!auction || auction.endAt > Date.now() || !auction.playerHigh) { toast('Вы не выиграли этот аукцион'); return; }
+        if (state.balance < auction.currentBid) { toast('Не хватает денег для оплаты ставки'); return; }
+        if (state.bikes.length >= MAX_BIKES_IN_GARAGE) { toast('Гараж переполнен'); return; }
+        changeBalance(-auction.currentBid);
+        const bike = createBikeFromMarket(auction, auction.currentBid);
+        state.bikes.push(bike);
+        state.auctions = state.auctions.filter(a => a.id !== id);
+        addHistory('auction', `Выигран аукцион: ${bike.name}`, -auction.currentBid);
+        saveState(); toast('Поздравляем! Питбайк отправлен в гараж'); render();
+    }
+
+    // ===================== TRANSFER =====================
+    let transferPreview = null;
+    let transferError = '';
+    let transferSuccess = false;
+    function doCopyCode() {
+        const code = generateTransferCode();
+        const input = document.getElementById('transfer-output');
+        if (input) input.value = code;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => toast('Код скопирован')).catch(() => fallbackCopy(code));
+        } else fallbackCopy(code);
+    }
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Код скопирован'); }
+        catch (e) { toast('Не удалось скопировать'); }
+        document.body.removeChild(ta);
+    }
+    function doDownloadCode() {
+        const code = generateTransferCode();
+        const blob = new Blob([code], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pitbike_transfer_' + new Date().toISOString().slice(0,10) + '.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Файл сохранён');
+    }
+    function doValidateInput() {
+        const input = document.getElementById('transfer-input');
+        const code = input ? input.value : '';
+        transferError = ''; transferPreview = null; transferSuccess = false;
+        if (!code.trim()) { transferError = 'Введите код'; render(); return; }
+        const res = parseTransferCode(code);
+        if (res.error) { transferError = res.error; render(); return; }
+        const d = res.data;
+        transferPreview = {
+            balance: Number(d.b) || 0, credit: Number(d.c) || 0,
+            bikes: (d.bk || []).length, sales: Number(d.sc) || 0,
+            taxes: Number(d.tp) || 0, history: (d.h || []).length,
+            inv: (d.inv || []).length,
+        };
+        render();
+    }
+    function doApplyTransfer() {
+        const input = document.getElementById('transfer-input');
+        const code = input ? input.value : '';
+        if (!code.trim()) { toast('Введите код'); return; }
+        if (!confirm('Загрузить код? Текущий прогресс будет заменён!')) return;
+        const ok = applyTransferCode(code);
+        if (ok) {
+            transferSuccess = true;
+            transferPreview = null; transferError = '';
+            toast('Прогресс успешно перенесён!');
+            setTimeout(() => { currentPanel = 'home'; transferSuccess = false; render(); }, 900);
+            render();
+        }
+    }
+    function doFileUpload(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const input = document.getElementById('transfer-input');
+            if (input) { input.value = e.target.result; doValidateInput(); }
+        };
+        reader.readAsText(file);
+    }
+
+    // ===================== RIDE 3D ARCADE =====================
+    let rideGame = null;
+    let rideFrameRequested = false;
+    let selectedRideDifficulty = 'medium';
+    const RIDE_DIFFICULTIES = {
+        easy: { label: 'Лёгкая', speed: 0.88, spawn: 1.30, damage: 7 },
+        medium: { label: 'Средняя', speed: 1, spawn: 1, damage: 13 },
+        hard: { label: 'Сложная', speed: 1.18, spawn: 0.76, damage: 20 }
+    };
+    window.setRideDifficulty = function(value) {
+        if (RIDE_DIFFICULTIES[value]) selectedRideDifficulty = value;
+    };
+
+    function getRideCooldownLeft() {
+        return Math.max(0, RIDE_COOLDOWN_MS - (Date.now() - state.lastRideTime));
+    }
+
+    function startRide() {
+        const left = getRideCooldownLeft();
+        if (left > 0) { toast(`Подождите ${formatTime(left)}`); return; }
+        if (state.bikes.length === 0) { toast('Сначала купите питбайк на Авито!'); return; }
+        currentPanel = 'ride';
+        rideGame = initRideGame(selectedRideDifficulty);
+        if (!rideGame) return;
+        render();
+    }
+
+    function initRideGame(difficulty = 'medium') {
+        const now = performance.now();
+        const bike = state.bikes[0];
+        if (bike && Number(bike.conditionPct ?? 100) <= 0) { toast('Питбайк сломан! Сначала отремонтируйте его в гараже.'); return null; }
+        return {
+            running: true, finished: false,
+            startTime: now, lastFrameTime: now,
+            lane: 1, laneVisual: 1,
+            obstacles: [],
+            score: 0, lives: RIDE_LIVES,
+            spawnTimer: 0, speed: 52,
+            roadPhase: 0, cameraShake: 0,
+            invulnUntil: 0, hitFlashUntil: 0,
+            lastSpawnLane: 1, spawnCount: 0,
+            reward: 0, distance: 0, difficulty,
+            bikeId: bike ? bike.id : null,
+            bikeCondition: bike ? Number(bike.conditionPct ?? 100) : 100,
+            collisionDamage: (RIDE_DIFFICULTIES[difficulty] || RIDE_DIFFICULTIES.medium).damage
+        };
+    }
+
+    function moveLane(dir) {
+        if (!rideGame || !rideGame.running) return;
+        const g = rideGame;
+        const next = Math.max(0, Math.min(2, g.lane + Math.sign(dir)));
+        if (next === g.lane) return;
+        g.lane = next;
+        const btn = document.getElementById(dir < 0 ? 'btn-left' : 'btn-right');
+        if (btn) {
+            btn.classList.add('pressed');
+            clearTimeout(btn._pressTimer);
+            btn._pressTimer = setTimeout(() => btn.classList.remove('pressed'), 130);
+        }
+    }
+
+    function rideTick(now) {
+        if (!rideGame || !rideGame.running) return;
+        const g = rideGame;
+        const canvas = document.getElementById('gameCanvas');
+        if (!canvas) return;
+
+        const dt = Math.min(40, Math.max(0, now - g.lastFrameTime));
+        g.lastFrameTime = now;
+        const elapsed = now - g.startTime;
+        if (elapsed >= RIDE_DURATION_MS) { finishRide(g); return; }
+
+        const progress = elapsed / RIDE_DURATION_MS;
+        const step = dt / 16.667;
+
+        g.laneVisual += (g.lane - g.laneVisual) * Math.min(1, 0.20 * step);
+        const difficulty = RIDE_DIFFICULTIES[g.difficulty] || RIDE_DIFFICULTIES.medium;
+        g.speed = (52 + progress * 48) * difficulty.speed;
+        g.distance += g.speed * dt / 3600;
+        g.roadPhase = (g.roadPhase + dt * (0.00055 + progress * 0.00042)) % 1;
+
+        g.spawnTimer += dt;
+        const spawnEvery = (1450 - progress * 330) * difficulty.spawn;
+        if (g.spawnTimer >= spawnEvery) {
+            g.spawnTimer -= spawnEvery;
+            let lane = randInt(0, 2);
+            if (lane === g.lastSpawnLane && Math.random() < 0.72) {
+                lane = (lane + randInt(1, 2)) % 3;
+            }
+            g.lastSpawnLane = lane;
+            g.spawnCount++;
+            const typeRoll = Math.random();
+            const type = typeRoll < 0.58 ? 'rock' : (typeRoll < 0.84 ? 'log' : 'puddle');
+            g.obstacles.push({
+                lane, z: 0.02, type,
+                resolved: false, hit: false,
+                wobble: Math.random() * Math.PI * 2
+            });
+        }
+
+        const travel = dt * (0.00031 + progress * 0.00012) * (g.speed / 70);
+        for (const o of g.obstacles) {
+            o.z += travel;
+            o.wobble += dt * 0.004;
+
+            if (!o.resolved && o.z >= 0.84 && o.z <= 1.02) {
+                o.resolved = true;
+                if (o.lane === g.lane) {
+                    if (o.type === 'puddle') {
+                        g.cameraShake = Math.max(g.cameraShake, 3);
+                        g.hitFlashUntil = now + 100;
+                        g.speed = Math.max(38, g.speed - 12);
+                    } else if (now >= g.invulnUntil) {
+                        g.hit = true;
+                        g.lives--;
+                        g.hitFlashUntil = now + 320;
+                        g.cameraShake = 10;
+                        g.invulnUntil = now + 850;
+                        const bike = state.bikes.find(b => b.id === g.bikeId);
+                        if (bike) {
+                            const after = Math.max(0, Number(bike.conditionPct ?? 100) - g.collisionDamage);
+                            bike.conditionPct = after;
+                            bike.repaired = false;
+                            bike.condition = after <= 15 ? 'критическое' : after <= 35 ? 'плохое' : after <= 55 ? 'удовлетворительное' : after <= 75 ? 'хорошее' : 'отличное';
+                            bike.repairCost = Math.max(500, Math.round((100 - after) * 55));
+                            if (!Array.isArray(bike.neededRepairParts) || bike.neededRepairParts.length === 0) bike.neededRepairParts = makeRepairRequirements(after);
+                            g.bikeCondition = after;
+                            saveState();
+                            if (after <= 0) {
+                                toast('Питбайк полностью сломан! Отремонтируйте его в гараже.');
+                                finishRide(g);
+                                return;
+                            }
+                        }
+                        if (g.lives <= 0) { finishRide(g); return; }
+                    }
+                } else {
+                    g.score++;
+                }
+            }
+
+            if (!o.resolved && o.z > 1.02) {
+                o.resolved = true;
+                g.score++;
+            }
+        }
+        g.obstacles = g.obstacles.filter(o => o.z < 1.16);
+
+        if (g.cameraShake > 0) g.cameraShake = Math.max(0, g.cameraShake - dt * 0.035);
+        drawRide3D(canvas, g, now);
+
+        const left = Math.max(0, RIDE_DURATION_MS - elapsed);
+        const scoreEl = document.getElementById('hud-score');
+        const livesEl = document.getElementById('hud-lives');
+        const timeEl = document.getElementById('hud-time');
+        const speedEl = document.getElementById('hud-speed');
+        const conditionEl = document.getElementById('hud-bike-condition');
+        if (scoreEl) scoreEl.textContent = `🏆 ${g.score}`;
+        if (livesEl) livesEl.textContent = '❤️'.repeat(g.lives) + '🖤'.repeat(Math.max(0, RIDE_LIVES - g.lives));
+        if (timeEl) timeEl.textContent = `⏱ ${Math.ceil(left / 1000)}с`;
+        if (speedEl) speedEl.textContent = `${Math.round(g.speed)} км/ч`;
+        if (conditionEl) conditionEl.textContent = `🔧 ${g.bikeCondition}%`;
+
+        if (!rideFrameRequested) {
+            rideFrameRequested = true;
+            requestAnimationFrame((t) => { rideFrameRequested = false; rideTick(t); });
+        }
+    }
+
+    function finishRide(g) {
+        if (g.finished) return;
+        g.running = false;
+        g.finished = true;
+        const reward = Math.min(RIDE_MAX_REWARD, RIDE_MIN_REWARD + g.score * 18);
+        g.reward = reward;
+        changeBalance(reward);
+        state.lastRideTime = Date.now();
+        state.totalRides = (state.totalRides || 0) + 1;
+        state.rideEarnings = (state.rideEarnings || 0) + reward;
+        if (g.score > (state.bestScore || 0)) state.bestScore = g.score;
+        addHistory('ride', `Покатушки (${g.score} очков)`, reward);
+        saveState();
+        render();
+    }
+
+    function drawRide3D(canvas, g, now) {
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = canvas.getBoundingClientRect();
+        const W = Math.max(1, rect.width), H = Math.max(1, rect.height);
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.save();
+        if (g.cameraShake > 0) ctx.translate((Math.random() - .5) * g.cameraShake, (Math.random() - .5) * g.cameraShake);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H * .55);
+        sky.addColorStop(0, '#142c3a'); sky.addColorStop(1, '#91a9a0');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * .58);
+        ctx.fillStyle = '#23442d'; ctx.fillRect(0, H * .43, W, H * .57);
+        ctx.fillStyle = '#315b3d';
+        ctx.beginPath(); ctx.moveTo(0,H*.48); ctx.quadraticCurveTo(W*.2,H*.30,W*.42,H*.48);
+        ctx.quadraticCurveTo(W*.7,H*.28,W,H*.47); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
+
+        // Облака и солнце на заднем плане.
+        const cloudShift = (now * 0.004) % (W + 100);
+        ctx.fillStyle = 'rgba(255,255,255,.72)';
+        for (const baseX of [W*.12, W*.52, W*.88]) {
+            const x = ((baseX + cloudShift) % (W + 90)) - 45;
+            const y = H*.105 + (baseX % 3) * H*.018;
+            ctx.beginPath();
+            ctx.arc(x, y, H*.025, 0, Math.PI*2);
+            ctx.arc(x+H*.027, y-H*.012, H*.032, 0, Math.PI*2);
+            ctx.arc(x+H*.06, y, H*.024, 0, Math.PI*2);
+            ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,224,128,.9)';
+        ctx.beginPath(); ctx.arc(W*.82,H*.13,Math.max(10,H*.035),0,Math.PI*2); ctx.fill();
+
+        // Двухэтажный домик на обочине, вдали от трассы.
+        const houseX = W*.76, houseY = H*.335, houseW = Math.max(48,W*.145), houseH = Math.max(44,H*.19);
+        ctx.fillStyle = 'rgba(0,0,0,.18)';
+        ctx.beginPath(); ctx.ellipse(houseX+houseW*.5,houseY+houseH*.98,houseW*.8,houseH*.13,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#e5d2a7';
+        ctx.fillRect(houseX,houseY,houseW,houseH);
+        ctx.fillStyle = '#bd6044';
+        ctx.beginPath(); ctx.moveTo(houseX-houseW*.09,houseY+4); ctx.lineTo(houseX+houseW*.5,houseY-houseH*.48);
+        ctx.lineTo(houseX+houseW*1.09,houseY+4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f0e4c7';
+        ctx.fillRect(houseX+houseW*.08,houseY+houseH*.08,houseW*.84,houseH*.37);
+        ctx.fillStyle = '#8fc7d8';
+        for (const wx of [.17,.62]) {
+            ctx.fillRect(houseX+houseW*wx,houseY+houseH*.13,houseW*.19,houseH*.17);
+            ctx.strokeStyle = '#754a35'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(houseX+houseW*wx,houseY+houseH*.13,houseW*.19,houseH*.17);
+            ctx.beginPath(); ctx.moveTo(houseX+houseW*(wx+.095),houseY+houseH*.13);
+            ctx.lineTo(houseX+houseW*(wx+.095),houseY+houseH*.30);
+            ctx.moveTo(houseX+houseW*wx,houseY+houseH*.215);
+            ctx.lineTo(houseX+houseW*(wx+.19),houseY+houseH*.215); ctx.stroke();
+        }
+        ctx.fillStyle = '#d9c49b';
+        ctx.fillRect(houseX+houseW*.08,houseY+houseH*.52,houseW*.84,houseH*.43);
+        ctx.fillStyle = '#83bfd0';
+        for (const wx of [.17,.62]) {
+            ctx.fillRect(houseX+houseW*wx,houseY+houseH*.58,houseW*.19,houseH*.17);
+            ctx.strokeStyle = '#754a35'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(houseX+houseW*wx,houseY+houseH*.58,houseW*.19,houseH*.17);
+            ctx.beginPath(); ctx.moveTo(houseX+houseW*(wx+.095),houseY+houseH*.58);
+            ctx.lineTo(houseX+houseW*(wx+.095),houseY+houseH*.75);
+            ctx.moveTo(houseX+houseW*wx,houseY+houseH*.665);
+            ctx.lineTo(houseX+houseW*(wx+.19),houseY+houseH*.665); ctx.stroke();
+        }
+        ctx.fillStyle = '#69452f';
+        ctx.fillRect(houseX+houseW*.42,houseY+houseH*.73,houseW*.17,houseH*.22);
+        ctx.fillStyle = '#d6e7e8';
+        ctx.beginPath(); ctx.arc(houseX+houseW*.55,houseY+houseH*.84,1.5,0,Math.PI*2); ctx.fill();
+        // Небольшой забор вдоль участка.
+        ctx.strokeStyle = '#d8d0b5'; ctx.lineWidth = 2;
+        for (let i=0;i<5;i++) {
+            const fx = houseX-houseW*.12+i*houseW*.29;
+            ctx.beginPath(); ctx.moveTo(fx,houseY+houseH*.92); ctx.lineTo(fx,houseY+houseH*1.08); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(houseX-houseW*.12,houseY+houseH*.97);
+        ctx.lineTo(houseX+houseW*1.05,houseY+houseH*.97); ctx.stroke();
+
+        const cx = W / 2;
+        const horizon = H * .30;
+        const roadTop = W * .105;
+        const roadBottom = W * .49;
+        const roadEdge = (z) => roadTop + (roadBottom - roadTop) * Math.pow(z, 1.18);
+        const yAt = (z) => horizon + (H * .72) * Math.pow(z, 1.35);
+        const laneX = (lane, z) => cx + (lane - 1) * roadEdge(z) * 0.72;
+
+        const roadGrad = ctx.createLinearGradient(0, horizon, 0, H);
+        roadGrad.addColorStop(0, '#41454b'); roadGrad.addColorStop(1, '#24272c');
+        ctx.fillStyle = roadGrad;
+        ctx.beginPath(); ctx.moveTo(cx-roadTop,horizon); ctx.lineTo(cx+roadTop,horizon);
+        ctx.lineTo(cx+roadBottom,H*1.05); ctx.lineTo(cx-roadBottom,H*1.05); ctx.closePath(); ctx.fill();
+
+        for (let side of [-1,1]) {
+            ctx.strokeStyle = '#e6c94f'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx+side*roadTop,horizon); ctx.lineTo(cx+side*roadBottom,H*1.05); ctx.stroke();
+        }
+
+        for (let divider of [-1/3, 1/3]) {
+            for (let i=0;i<9;i++) {
+                const z = ((i/9 + g.roadPhase) % 1);
+                const y = yAt(z), edge = roadEdge(z);
+                const dashH = 3 + z * 18;
+                const x = cx + divider * edge * 0.72;
+                ctx.fillStyle = `rgba(245,245,235,${.28 + z*.5})`;
+                ctx.fillRect(x - (1+z*2), y, 2+z*4, dashH);
+            }
+        }
+
+        for (let i=0;i<12;i++) {
+            const z = ((i/12 + g.roadPhase*.9) % 1);
+            const y = yAt(z), edge = roadEdge(z);
+            const size = 3 + z*15;
+            for (const side of [-1,1]) {
+                const x = cx + side*(edge + size*1.8);
+                ctx.fillStyle = i%2 ? '#1b3927' : '#285338';
+                ctx.beginPath(); ctx.arc(x,y,size,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#456b3b';
+                ctx.beginPath(); ctx.arc(x-size*.2,y-size*.35,size*.55,0,Math.PI*2); ctx.fill();
+            }
+        }
+
+        const sorted = [...g.obstacles].sort((a,b)=>a.z-b.z);
+        for (const o of sorted) {
+            const z = Math.max(.02, Math.min(1.12, o.z));
+            const x = laneX(o.lane,z), y = yAt(z);
+            const s = 5 + 34*Math.pow(z,1.25);
+            ctx.fillStyle = 'rgba(0,0,0,.38)';
+            ctx.beginPath(); ctx.ellipse(x+s*.15,y+s*.24,s*.85,s*.28,0,0,Math.PI*2); ctx.fill();
+
+            if (o.type === 'rock') {
+                const grad = ctx.createLinearGradient(x-s,y-s,x+s,y+s);
+                grad.addColorStop(0,'#d6dde0'); grad.addColorStop(.45,'#78848a'); grad.addColorStop(1,'#30383d');
+                ctx.fillStyle = grad;
+                ctx.beginPath(); ctx.moveTo(x-s*.8,y); ctx.lineTo(x-s*.55,y-s*.75);
+                ctx.lineTo(x-s*.05,y-s*1.05); ctx.lineTo(x+s*.7,y-s*.65);
+                ctx.lineTo(x+s*.9,y+s*.05); ctx.lineTo(x+s*.35,y+s*.35); ctx.lineTo(x-s*.55,y+s*.25); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#222a2e'; ctx.lineWidth = Math.max(1,z*2); ctx.stroke();
+                ctx.fillStyle='rgba(255,255,255,.28)';
+                ctx.beginPath(); ctx.moveTo(x-s*.5,y-s*.55); ctx.lineTo(x-s*.05,y-s*.95); ctx.lineTo(x+s*.2,y-s*.55); ctx.closePath(); ctx.fill();
+            } else if (o.type === 'log') {
+                ctx.save(); ctx.translate(x,y); ctx.rotate(-.12);
+                ctx.fillStyle='#754323'; ctx.fillRect(-s, -s*.32, s*2, s*.62);
+                ctx.fillStyle='#bd8650'; ctx.beginPath(); ctx.ellipse(-s,-s*.01,s*.18,s*.31,0,0,Math.PI*2); ctx.fill();
+                ctx.strokeStyle='#422817'; ctx.lineWidth=Math.max(1,z*2); ctx.strokeRect(-s,-s*.32,s*2,s*.62);
+                ctx.restore();
+            } else {
+                ctx.fillStyle='rgba(38,125,180,.72)';
+                ctx.beginPath(); ctx.ellipse(x,y,s*1.05,s*.38,0,0,Math.PI*2); ctx.fill();
+                ctx.strokeStyle='rgba(190,230,255,.7)'; ctx.lineWidth=1+z*2;
+                ctx.beginPath(); ctx.ellipse(x-s*.15,y-s*.04,s*.55,s*.16,0,0,Math.PI*2); ctx.stroke();
+            }
+        }
+
+        const bikeY = H*.82;
+        const bikeScale = Math.min(W/360,H/520);
+        const bw = 34*bikeScale, bh = 65*bikeScale;
+        const roadHalfAtBike = roadEdge(.91);
+        const desiredBikeX = laneX(Math.max(0, Math.min(2, g.laneVisual)), .91);
+        const bikeX = Math.max(cx - roadHalfAtBike + bw*1.25,
+                               Math.min(cx + roadHalfAtBike - bw*1.25, desiredBikeX));
+        const lean = (g.lane - g.laneVisual) * .32;
+        ctx.save(); ctx.translate(bikeX,bikeY); ctx.rotate(lean);
+        ctx.fillStyle='rgba(0,0,0,.48)'; ctx.beginPath(); ctx.ellipse(3, bh*.36,bw*.85,bh*.22,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#101214'; ctx.strokeStyle='#687078'; ctx.lineWidth=2* bikeScale;
+        ctx.beginPath(); ctx.ellipse(0,bh*.32,bw*.28,bh*.20,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0,-bh*.30,bw*.23,bh*.17,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle='#d8dce0'; ctx.lineWidth=3*bikeScale;
+        ctx.beginPath(); ctx.moveTo(0,bh*.24); ctx.lineTo(-bw*.48,-bh*.12); ctx.lineTo(0,-bh*.30); ctx.lineTo(bw*.48,-bh*.12); ctx.stroke();
+        const tank=ctx.createLinearGradient(-bw,0,bw,0);
+        tank.addColorStop(0,'#a84e0e'); tank.addColorStop(.5,'#ff9b3d'); tank.addColorStop(1,'#7e350b');
+        ctx.fillStyle=tank; ctx.beginPath(); ctx.moveTo(-bw*.48,-bh*.14); ctx.lineTo(-bw*.32,-bh*.48);
+        ctx.lineTo(bw*.30,-bh*.48); ctx.lineTo(bw*.48,-bh*.13); ctx.lineTo(0,bh*.02); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='#47260f'; ctx.lineWidth=1.5*bikeScale; ctx.stroke();
+        ctx.fillStyle='#17191b'; ctx.beginPath(); ctx.roundRect(-bw*.34,-bh*.57,bw*.68,bh*.13,4*bikeScale); ctx.fill();
+        ctx.fillStyle='#26323a'; ctx.beginPath(); ctx.ellipse(0,-bh*.70,bw*.34,bh*.34,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#e77a2c'; ctx.beginPath(); ctx.arc(0,-bh*.91,bw*.25,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#111820'; ctx.beginPath(); ctx.ellipse(0,-bh*.91,bw*.20,bh*.09,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#c8d0d5'; ctx.lineWidth=2*bikeScale;
+        ctx.beginPath(); ctx.moveTo(-bw*.62,-bh*.48); ctx.lineTo(bw*.62,-bh*.48); ctx.stroke();
+        ctx.restore();
+
+        if (now < g.hitFlashUntil) {
+            ctx.fillStyle='rgba(255,70,60,.18)'; ctx.fillRect(0,0,W,H);
+        }
+        const vignette=ctx.createRadialGradient(cx,H*.55,H*.2,cx,H*.55,H*.85);
+        vignette.addColorStop(0,'rgba(0,0,0,0)'); vignette.addColorStop(1,'rgba(0,0,0,.38)');
+        ctx.fillStyle=vignette; ctx.fillRect(0,0,W,H);
+        ctx.restore();
+    }
+
+    // ===================== UI / RENDER =====================
+    let currentPanel = 'home';
+    function render() {
+        if (currentPanel !== 'ride' && rideGame && rideGame.running) {
+            rideGame.running = false;
+        }
+        const app = document.getElementById('app');
+        if (window._timerInterval) { clearInterval(window._timerInterval); window._timerInterval = null; }
+        let html = '';
+        if (currentPanel === 'home') html = renderHome();
+        else if (currentPanel === 'avito') html = renderAvito();
+        else if (currentPanel === 'ozon') html = renderOzon();
+        else if (currentPanel === 'bank') html = renderBank();
+        else if (currentPanel === 'gosuslugi') html = renderGosuslugi();
+        else if (currentPanel === 'garage') html = renderGarage();
+        else if (currentPanel === 'history') html = renderHistory();
+        else if (currentPanel === 'transfer') html = renderTransfer();
+        else if (currentPanel === 'ride') html = renderRide();
+        else if (currentPanel === 'settings') html = renderSettings();
+        else if (currentPanel === 'blackmarket') html = renderBlackMarket();
+        else if (currentPanel === 'auction') html = renderAuction();
+        else if (currentPanel === 'casino') html = renderCasino();
+        else if (currentPanel === 'fmtun') html = renderFMTUN();
+        app.innerHTML = `<div class="screen-inner">${html}</div>`;
+        if (currentPanel === 'settings') updateBoundaryPreview();
+        if (currentPanel === 'home') startHomeTimers();
+        if (currentPanel === 'auction') startAuctionTimers();
+        if (currentPanel === 'ride' && rideGame && rideGame.running && !rideFrameRequested) {
+            rideFrameRequested = true;
+            requestAnimationFrame((t) => { rideFrameRequested = false; rideTick(t); });
+        }
+        saveState();
+    }
+
+    function renderHome() {
+        const now = Date.now();
+        const marketLeft = Math.max(0, MARKET_REFRESH_MS - (now - state.lastMarketRefresh));
+        const shopLeft = Math.max(0, SHOP_REFRESH_MS - (now - state.lastShopRefresh));
+        const marketPct = (marketLeft / MARKET_REFRESH_MS) * 100;
+        const shopPct = (shopLeft / SHOP_REFRESH_MS) * 100;
+        return `
+            <div class="status-bar">
+                <span>PITBIKE TYCOON</span>
+                <span>${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</span>
+            </div>
+            <h1>PITBIKE TYCOON</h1>
+            <div class="balance-badge">
+                <span>💰 Баланс</span>
+                <span>${formatMoney(state.balance)}</span>
+            </div>
+            <div class="app-grid">
+                ${appIcon('avito', '🏍️', 'АВИТО', 0)}
+                ${appIcon('ozon', '🔧', 'OZON', 1)}
+                ${appIcon('bank', '🏦', 'БАНК', 2)}
+                ${appIcon('gosuslugi', '📄', 'ГОСУСЛУГИ', 3)}
+                ${appIcon('garage', '🔧', 'ГАРАЖ', 4)}
+                ${appIcon('history', '📜', 'ИСТОРИЯ', 5)}
+                ${appIcon('transfer', '📲', 'ПЕРЕНОС', 6)}
+                ${appIcon('ride', '🏁', 'ПОКАТУШКИ', 7)}
+                ${appIcon('settings', '⚙️', 'НАСТРОЙКИ', 8)}
+                ${appIcon('blackmarket', '🕶️', 'ЧЁРНЫЙ РЫНОК', 9)}
+                ${appIcon('auction', '🔨', 'АУКЦИОН', 10)}
+                ${appIcon('casino', '🎰', 'КАЗИНО', 11)}
+                ${appIcon('fmtun', '⚡', 'FMTUN', 12)}
+            </div>
+            <div class="card">
+                <div class="split">
+                    <span style="font-size:12px;color:#8ab4b9;">Обновление рынка (2 мин)</span>
+                    <span class="timer ${marketLeft < 30000 ? 'urgent' : ''}" id="timer-market">${formatTime(marketLeft)}</span>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar" id="bar-market" style="width:${marketPct}%"></div></div>
+                <div class="split" style="margin-top:10px;">
+                    <span style="font-size:12px;color:#8ab4b9;">Обновление OZON (2 мин)</span>
+                    <span class="timer ${shopLeft < 30000 ? 'urgent' : ''}" id="timer-shop">${formatTime(shopLeft)}</span>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar" id="bar-shop" style="width:${shopPct}%"></div></div>
+                <div class="small" style="margin-top:10px;">Баланс: ${formatMoney(state.balance)} · Байков в гараже: ${state.bikes.length}</div>
+                ${state.totalRides > 0 ? `<div class="small" style="margin-top:4px;">🏁 Заездов: ${state.totalRides} · заработано: ${formatMoney(state.rideEarnings)}${state.bestScore > 0 ? ` · рекорд: ${state.bestScore}` : ''}</div>` : ''}
+            </div>
+        `;
+    }
+    function appIcon(panel, icon, label, idx) {
+        return `
+            <div class="app-icon" onclick="navigate('${panel}')">
+                <div class="icon-box icon-${panel}">${icon}</div>
+                <span>${label}</span>
+            </div>
+        `;
+    }
+    function startHomeTimers() {
+        window._timerInterval = setInterval(() => {
+            const mEl = document.getElementById('timer-market');
+            const sEl = document.getElementById('timer-shop');
+            const bM = document.getElementById('bar-market');
+            const bS = document.getElementById('bar-shop');
+            if (!mEl || !sEl) return;
+            const n = Date.now();
+            const ml = Math.max(0, MARKET_REFRESH_MS - (n - state.lastMarketRefresh));
+            const sl = Math.max(0, SHOP_REFRESH_MS - (n - state.lastShopRefresh));
+            mEl.textContent = formatTime(ml);
+            sEl.textContent = formatTime(sl);
+            if (bM) bM.style.width = (ml / MARKET_REFRESH_MS * 100) + '%';
+            if (bS) bS.style.width = (sl / SHOP_REFRESH_MS * 100) + '%';
+            mEl.classList.toggle('urgent', ml < 30000);
+            sEl.classList.toggle('urgent', sl < 30000);
+            if (ml <= 0) { refreshMarket(true); saveState(); render(); }
+            if (sl <= 0) { refreshShop(true); saveState(); render(); }
+        }, 1000);
+    }
+
+    // ===== AVITO: карточки товара =====
+    function renderAvito() {
+        const bikes = refreshMarket();
+        window._avitoData = bikes;
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">🏍️ АВИТО</span>
+                <button class="btn btn-sm btn-gold" onclick="paidRefreshMarket()">🔄 ${formatMoney(REFRESH_COST)}</button>
+            </div>
+            <div class="scroll-area">
+                ${bikes.length === 0 ? '<div class="empty-msg">Рынок пуст.</div>' : ''}
+                ${bikes.map((b) => renderAvitoCard(b)).join('')}
+            </div>
+        `;
+    }
+
+    function renderAvitoCard(b) {
+        const color = getModelColor(b.modelName);
+        // Потенциальная прибыль: покупка +25% (ремонт) +15% (покраска) + sellBonus
+        const profitPct = Math.round((0.25 + 0.15 + b.sellBonus) * 100);
+        const needsRepair = Number(b.conditionPct ?? 100) < 100;
+        return `
+            <div class="avito-card">
+                <div class="avito-img" style="background: linear-gradient(160deg, ${color.from}, ${color.to});">
+                    <div class="avito-badge">+${profitPct}%</div>
+                    <div class="avito-cond">${b.condition}</div>
+                    <div class="bike-emoji">🏍️</div>
+                    <div class="ground"></div>
+                </div>
+                <div class="avito-body">
+                    <div class="avito-title">${b.modelName}</div>
+                    <div class="avito-sub">${b.engine} cc · ${needsRepair ? "требует ремонта" : "готов к эксплуатации"}</div>
+                    <div class="avito-price-row">
+                        <div class="avito-price">${formatMoney(b.price)}</div>
+                        <div class="avito-profit">выгода ~${profitPct}%</div>
+                    </div>
+                    <div class="avito-specs">
+                        <div class="avito-spec"><span>Двигатель</span><span>${b.engine} cc</span></div>
+                        <div class="avito-spec"><span>Состояние</span><span>${b.condition}</span></div>
+                        <div class="avito-spec"><span>Прочность</span><span>${Number(b.conditionPct ?? 100)}%</span></div>
+                        <div class="avito-spec"><span>Ремонт</span><span style="color:${needsRepair ? "#ffb3b3" : "#a8f0c0"};">${needsRepair ? formatMoney(b.repairCost) : "✅ не нужен"}</span></div>
+                        <div class="avito-spec"><span>Торг</span><span>от ${formatMoney(b.minAccept)}</span></div>
+                    </div>
+                    <div class="avito-actions">
+                        <button class="btn-buy" onclick="buyBikeById('${b.id}')">🛒 Купить</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderOzon() {
+        const parts = refreshShop();
+        window._ozonData = parts;
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">🔧 OZON</span>
+                <button class="btn btn-sm btn-gold" onclick="paidRefreshShop()">🔄 ${formatMoney(REFRESH_COST)}</button>
+            </div>
+            <div class="scroll-area">
+                ${parts.length === 0 ? '<div class="empty-msg">Магазин пуст.</div>' : ''}
+                ${parts.map((p, i) => `
+                    <div class="shop-item">
+                        <div>
+                            <div class="bike-name">${p.name}${p._need === 'paint' ? ' <span class="tag" style="background:#5e4a2a;color:#f0dca8;">нужно</span>' : ''}</div>
+                            <div class="bike-price">${formatMoney(p.price)}</div>
+                            <div class="bike-detail">${p.effect === 'repair' ? '🔩 Ремонт' : '🎨 Покраска'}</div>
+                        </div>
+                        <button class="btn btn-sm" onclick="buyPartById('${p.id}')">Купить</button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderFMTUN() {
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">⚡ FMTUN</span>
+            </div>
+            <div class="scroll-area">
+                <div class="card">
+                    <div class="card-title">🏁 Магазин тюнинга</div>
+                    <div class="small">Покупай детали для улучшения питбайков. Купленные детали появятся в гараже — там их можно установить.</div>
+                    <div class="small" style="margin-top:6px;">Деталей на складе: <b>${(state.tuningInventory || []).length}</b></div>
+                </div>
+                ${TUNING_PARTS.map(p => `
+                    <div class="shop-item">
+                        <div style="flex:1;min-width:0;">
+                            <div class="bike-name">${p.name}</div>
+                            <div class="bike-detail">${p.desc}</div>
+                            <div class="tag" style="margin-top:4px;">${p.stat}</div>
+                            <div class="bike-price">${formatMoney(p.price)}</div>
+                        </div>
+                        <button class="btn btn-sm btn-gold" onclick="buyTuningPart('${p.id}')">Купить</button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function buyTuningPart(partId) {
+        const part = TUNING_PARTS.find(p => p.id === partId);
+        if (!part) return;
+        if (state.balance < part.price) { toast('Недостаточно средств'); return; }
+        changeBalance(-part.price);
+        state.tuningInventory = state.tuningInventory || [];
+        state.tuningInventory.push({ ...part, uid:'tune_'+Math.random().toString(36).slice(2,9) });
+        addHistory('buy', `Куплен тюнинг FMTUN: ${part.name}`, -part.price);
+        saveState();
+        toast(`${part.name} добавлен на склад`);
+        render();
+    }
+
+    function installTuningPart(bikeId, uid) {
+        const bike = state.bikes.find(b => b.id === bikeId);
+        const index = (state.tuningInventory || []).findIndex(p => p.uid === uid);
+        if (!bike || index < 0) return;
+        bike.tuning = bike.tuning || [];
+        const part = state.tuningInventory[index];
+        if (bike.tuning.some(p => p.type === part.type)) {
+            toast('На этом питбайке уже установлена такая категория тюнинга');
+            return;
+        }
+        bike.tuning.push({ id:part.id, type:part.type, name:part.name, stat:part.stat });
+        state.tuningInventory.splice(index, 1);
+        addHistory('tuning', `Установлен тюнинг ${part.name} на ${bike.name}`, 0);
+        saveState();
+        toast(`${part.name} установлен!`);
+        render();
+    }
+
+    function renderBlackMarket() {
+        const items = refreshBlackMarket();
+        return `<div class="panel-header"><button class="back-btn" onclick="navigate('home')">← Назад</button><span class="panel-title">🕶️ ЧЁРНЫЙ РЫНОК</span><button class="btn btn-sm" onclick="refreshBlackMarket(true);render();">Обновить</button></div>
+        <div class="scroll-area"><div class="card"><div class="card-title">⚠️ Рискованная покупка</div><div class="small">50% — пустая коробка · 10% — продавец исчезает с деньгами · 40% — товар приходит. Покупай на свой риск.</div></div>
+        ${items.map(item=>`<div class="card"><div class="split"><strong>${item.kind==='bike'?'🏍️ '+item.modelName:'🔩 '+item.name}</strong><strong>${formatMoney(item.price)}</strong></div><div class="small">${item.kind==='bike'?`${item.engine} cc · ${item.condition} состояние`:(item.effect==='paint'?'Деталь для покраски':'Запчасть для ремонта')}</div><button class="btn btn-gold" style="width:100%;margin-top:8px;" onclick="buyBlackMarketItem('${item.id}')">Купить на свой риск</button></div>`).join('')}</div>`;
+    }
+    function startAuctionTimers() {
+        window._timerInterval = setInterval(() => {
+            const auctions = state.auctions || [];
+            let shouldRender = false;
+            const now = Date.now();
+            auctions.forEach(a => {
+                if (a.playerHigh && a.npcNextBidAt && now >= a.npcNextBidAt && now < a.endAt) {
+                    a.currentBid += a.minIncrement;
+                    a.highestBidder = 'Участник';
+                    a.playerHigh = false;
+                    a.npcNextBidAt = now + randInt(12000, 28000);
+                    shouldRender = true;
+                }
+                const el = document.getElementById('auction-time-' + a.id);
+                if (!el) return;
+                const left = a.endAt - now;
+                if (left <= 0) { el.textContent = 'Торги завершены'; shouldRender = true; }
+                else el.textContent = 'Окончание: ' + formatTime(left);
+            });
+            if (shouldRender) { saveState(); render(); }
+        }, 1000);
+    }
+
+    function renderAuction() {
+        const items = refreshAuctions();
+        return `<div class="panel-header"><button class="back-btn" onclick="navigate('home')">← Назад</button><span class="panel-title">🔨 АУКЦИОН</span></div><div class="scroll-area">
+        <div class="card"><div class="small">Ставка должна быть минимум на 500 ₽ выше текущей. Деньги списываются только после победы.</div></div>
+        ${items.map(a=>{const ended=a.endAt<=Date.now();return `<div class="card"><div class="split"><strong>🏍️ ${a.modelName}</strong><span class="tag">${a.condition}</span></div><div class="small">${a.engine} cc · Состояние ${a.conditionPct}%</div><div class="split" style="margin-top:8px;"><span>Текущая ставка</span><strong>${formatMoney(a.currentBid)}</strong></div><div class="small">Лидер: ${a.highestBidder} · <span id="auction-time-${a.id}">${ended?'Торги завершены':'Окончание: '+formatTime(a.endAt-Date.now())}</span></div>${!ended?`<div class="row" style="margin-top:8px;"><input class="input-offer" id="bid-${a.id}" type="number" min="${a.currentBid+a.minIncrement}" step="500" value="${a.currentBid+a.minIncrement}" style="width:130px;"><button class="btn btn-gold btn-sm" onclick="placeAuctionBid('${a.id}')">Сделать ставку</button></div>`:a.playerHigh?`<button class="btn btn-gold" style="width:100%;margin-top:8px;" onclick="claimAuctionBike('${a.id}')">Забрать питбайк за ${formatMoney(a.currentBid)}</button>`:'<div class="small">Вы не выиграли эти торги.</div>'}</div>`;}).join('')}</div>`;
+    }
+
+    // ===================== CASINO ARCADE (NO BETS / NO REAL MONEY) =====================
+    function renderCasino() {
+        const score = Number(state.casinoScore || 0);
+        const plays = Number(state.casinoPlays || 0);
+        return `<div class="panel-header"><button class="back-btn" onclick="navigate('home')">← Назад</button><span class="panel-title">🎰 ИГРОВОЙ ЗАЛ</span></div>
+        <div class="scroll-area">
+            <div class="card" style="text-align:center;background:linear-gradient(145deg,#32152b,#17292e);">
+                <div style="font-size:38px;margin:4px 0 8px;">🎰 ✨ 🎯</div>
+                <div class="card-title" style="justify-content:center;">Аркадные мини-игры</div>
+                <div class="small">Играй бесплатно и набирай очки. Здесь нет ставок, денежных выигрышей или списания баланса.</div>
+                <div class="split" style="margin-top:12px;"><span>Твои очки</span><strong style="color:#f5d742;font-size:20px;">${score}</strong></div>
+                <div class="small">Сыграно раундов: ${plays}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">🎰 Слоты — бесплатный раунд</div>
+                <div id="casino-slots" style="display:flex;justify-content:center;gap:12px;font-size:42px;padding:12px 0;background:#101719;border-radius:14px;margin:8px 0;">❔ ❔ ❔</div>
+                <div class="small" id="casino-slot-result" style="text-align:center;min-height:18px;">Нажми кнопку, чтобы запустить барабаны.</div>
+                <button class="btn btn-gold" style="width:100%;margin-top:10px;" onclick="playCasinoSlots()">Крутить бесплатно</button>
+            </div>
+            <div class="card">
+                <div class="card-title">🎡 Колесо удачи — без ставок</div>
+                <div id="casino-wheel" style="text-align:center;font-size:34px;padding:8px;">🎡</div>
+                <div class="small" id="casino-wheel-result" style="text-align:center;min-height:18px;">Крути колесо ради игровых очков.</div>
+                <button class="btn" style="width:100%;margin-top:10px;" onclick="spinCasinoWheel()">Крутить колесо</button>
+            </div>
+            <div class="small" style="text-align:center;margin:4px 0 12px;">Очки нужны только для рекорда и не влияют на баланс, покупки или аукцион.</div>
+        </div>`;
+    }
+    function addCasinoScore(points, resultId, message) {
+        state.casinoScore = Math.max(0, Number(state.casinoScore || 0) + points);
+        state.casinoPlays = Number(state.casinoPlays || 0) + 1;
+        saveState();
+        const result = document.getElementById(resultId);
+        if (result) result.textContent = message + (points > 0 ? ` +${points} очков` : '');
+        const scoreLine = document.querySelector('.panel-title');
+        // Update the score card without interrupting the animation.
+        const scoreValue = document.querySelector('.card strong[style*="font-size:20px"]');
+        if (scoreValue) scoreValue.textContent = state.casinoScore;
+        const playsLine = document.querySelector('.card .small');
+        if (playsLine && playsLine.textContent.includes('Сыграно раундов')) playsLine.textContent = `Сыграно раундов: ${state.casinoPlays}`;
+    }
+    window.playCasinoSlots = function() {
+        const symbols = ['🍒','🍋','🔔','⭐','🍀','💎'];
+        const reels = [symbols[randInt(0,symbols.length-1)],symbols[randInt(0,symbols.length-1)],symbols[randInt(0,symbols.length-1)]];
+        const box = document.getElementById('casino-slots');
+        if (box) box.textContent = reels.join('  ');
+        let points = 0, message = 'В этот раз без совпадений.';
+        if (reels[0] === reels[1] && reels[1] === reels[2]) { points = 100; message = 'Три одинаковых символа! Отлично!'; }
+        else if (reels[0] === reels[1] || reels[1] === reels[2] || reels[0] === reels[2]) { points = 25; message = 'Есть пара символов!'; }
+        addCasinoScore(points, 'casino-slot-result', message);
+    };
+    window.spinCasinoWheel = function() {
+        const wheel = document.getElementById('casino-wheel');
+        const result = document.getElementById('casino-wheel-result');
+        if (wheel) wheel.textContent = '🔄';
+        const points = [0,5,10,15,20,30,50][randInt(0,6)];
+        const labels = {0:'Сектор без очков.',5:'Небольшой бонус.',10:'Хороший результат.',15:'Неплохо!',20:'Удачный сектор!',30:'Классный результат!',50:'Джекпот очков!'};
+        addCasinoScore(points, 'casino-wheel-result', labels[points]);
+        if (wheel) wheel.textContent = ['🎡','🎯','✨'][randInt(0,2)];
+    };
+
+    function renderBank() {
+        const hasCredit = state.credit > 0;
+        const debt = hasCredit ? Math.round(state.credit * (1 + CREDIT_RATE * state.creditDays)) : 0;
+        const interest = debt - state.credit;
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">🏦 БАНК</span>
+            </div>
+            <div class="scroll-area">
+                <div class="card">
+                    <div class="split"><span>Баланс</span><strong>${formatMoney(state.balance)}</strong></div>
+                    <div class="split" style="margin-top:6px;"><span>Долг по кредиту</span><strong>${hasCredit ? formatMoney(debt) : 'нет'}</strong></div>
+                </div>
+                ${!hasCredit ? `
+                    <div class="card">
+                        <div class="card-title"><span class="emoji">💰</span> Взять кредит</div>
+                        <div class="small" style="margin-bottom:8px;">До ${formatMoney(CREDIT_LIMIT)} · ${CREDIT_RATE*100}% в день</div>
+                        <div class="row">
+                            <input class="input-offer" id="credit-amount" type="number" placeholder="Сумма" min="1000" max="50000" step="500" value="10000" style="width:120px;">
+                            <button class="btn btn-gold btn-sm" onclick="takeCredit(parseInt(document.getElementById('credit-amount').value))">Взять</button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="card">
+                        <div class="card-title"><span class="emoji">📋</span> Детали кредита</div>
+                        <div class="credit-summary">
+                            <div class="credit-summary-row">
+                                <span>Тело кредита</span>
+                                <strong>${formatMoney(state.credit)}</strong>
+                            </div>
+                            <div class="credit-summary-row">
+                                <span>Начисленные проценты</span>
+                                <strong>${formatMoney(interest)}</strong>
+                            </div>
+                            <div class="credit-summary-row">
+                                <span>Дней в кредите</span>
+                                <strong>${state.creditDays}</strong>
+                            </div>
+                            <div class="credit-summary-row total">
+                                <span>Общий долг</span>
+                                <strong>${formatMoney(debt)}</strong>
+                            </div>
+                        </div>
+                        <div class="small" style="margin-top:10px;">💰 Введите сумму для частичного погашения:</div>
+                        <div class="pay-row">
+                            <input class="pay-input" id="pay-amount" type="number" placeholder="Сумма" min="1" max="${debt}" step="100" value="${Math.min(1000, debt)}">
+                            <button class="btn btn-gold btn-sm" onclick="payCredit()">Оплатить</button>
+                        </div>
+                        <button class="btn btn-danger" style="margin-top:8px;width:100%;" onclick="repayCreditFull()">Погасить всё (${formatMoney(debt)})</button>
+                    </div>
+                `}
+                <div class="small" style="text-align:center; margin-top:8px;">Кредит начисляется 5% в день · 60 сек = 1 день</div>
+            </div>
+        `;
+    }
+
+    function renderGosuslugi() {
+        const tax = getTaxAmount();
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">📄 ГОСУСЛУГИ</span>
+            </div>
+            <div class="scroll-area">
+                <div class="card tax-info">
+                    <p>Количество продаж: <strong>${state.salesCount}</strong></p>
+                    <p>Налог к уплате: <strong>${formatMoney(tax)}</strong></p>
+                    <p class="small">500 ₽ + 300 ₽ за каждую продажу.</p>
+                    <button class="btn btn-gold" style="margin-top:10px;" onclick="payTaxes()" ${tax <= 0 ? 'disabled' : ''}>Уплатить налог</button>
+                </div>
+                <div class="card">
+                    <div class="split"><span>Всего уплачено налогов</span><strong>${formatMoney(state.taxesPaid)}</strong></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderGarage() {
+        const bikes = state.bikes;
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">🔧 ГАРАЖ (${bikes.length}/8)</span>
+            </div>
+            <div class="scroll-area">
+                ${bikes.length === 0 ? '<div class="empty-msg">Гараж пуст.</div>' : ''}
+                ${bikes.map((b, i) => {
+                    const conditionPct = Number(b.conditionPct ?? 100);
+                    const repairCost = Number(b.repairCost || Math.max(500, Math.round((100 - conditionPct) * 55)));
+                    const sellPrice = Math.round(b.buyPrice * (1 + b.sellBonus + (b.repaired?0.25:0) + (b.painted?0.15:0) + ((b.tuning || []).length * 0.04)) * (0.55 + conditionPct / 220) / 100) * 100;
+                    const needPaintParts = b.neededPaintParts || [];
+                    const missingPaint = needPaintParts.filter(p => !p.have);
+                    const canPaint = !b.painted && missingPaint.length === 0 && needPaintParts.length > 0;
+                    return `
+                        <div class="card">
+                            <div class="split">
+                                <div>
+                                    <div class="bike-name">${b.name} (${b.engine}cc)</div>
+                                    <div class="small">Куплен за ${formatMoney(b.buyPrice)}</div>
+                                </div>
+                                <div>
+                                    <span class="tag ${b.repaired ? "repaired" : ""}">${b.repaired ? "✅ Исправен" : "⚠️ Требует ремонта"}</span>
+                                    <span class="tag">${conditionPct}%</span>
+                                    ${b.painted ? '<span class="tag painted">🎨 Покраска</span>' : ''}
+                                </div>
+                            </div>
+                            ${(b.tuning || []).length ? `<div class="parts-needed"><div class="parts-needed-title">⚡ Установленный тюнинг:</div>${b.tuning.map(p => `<div class="part-line done"><span>✅</span><span style="flex:1;margin-left:6px;">${p.name}</span><span>${p.stat || 'Тюнинг'}</span></div>`).join('')}</div>` : ''}
+                            ${(state.tuningInventory || []).length ? `<div class="parts-needed"><div class="parts-needed-title">⚡ Детали FMTUN на складе:</div>${state.tuningInventory.map(p => `<div class="part-line"><span>🔩</span><span style="flex:1;margin-left:6px;">${p.name}</span><button class="btn btn-sm" onclick="installTuningPart(${b.id}, '${p.uid}')">Установить</button></div>`).join('')}</div>` : ''}
+                            ${!b.repaired ? `
+                                <div class="parts-needed"><div class="parts-needed-title">🔩 Детали для ремонта:</div>
+                                ${ensureRepairRequirements(b).map(p => { const have=inventoryCount(p.id)>0; return `<div class="part-line ${have?'done':'missing'}"><span>${have?'✅':'❌'}</span><span style="flex:1;margin-left:6px;">${p.name}</span><span>${have?'на складе':'нужно купить'}</span></div>`; }).join('')}
+                                </div>
+                            ` : ''}
+                            ${needPaintParts.length > 0 && !b.painted ? `
+                                <div class="parts-needed">
+                                    <div class="parts-needed-title">🎨 Нужно для покраски:</div>
+                                    ${needPaintParts.map(p => `
+                                        <div class="part-line ${p.have ? 'done' : 'missing'}">
+                                            <span class="part-check">${p.have ? '✅' : '❌'}</span>
+                                            <span style="flex:1;margin-left:6px;">${p.name}</span>
+                                            <span>${p.have ? 'куплено' : formatMoney(p.price)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            <div class="row" style="margin-top:8px;">
+                                ${!b.repaired ? `<button class="btn btn-gold btn-sm" onclick="repairRideBike(${b.id})">🔧 Установить детали</button>` : ''}
+                                ${!b.painted && needPaintParts.length > 0 ? `
+                                    <button class="btn btn-sm" onclick="paintBike(${b.id})" ${canPaint ? '' : 'disabled'}>
+                                        ${canPaint ? '🎨 Покрасить' : '🎨 (не хватает деталей)'}
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-gold btn-sm" onclick="sellBike(${b.id})">Продать за ${formatMoney(sellPrice)}</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+
+    function renderHistory() {
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">📜 ИСТОРИЯ</span>
+            </div>
+            <div class="scroll-area">
+                ${state.history.length === 0 ? '<div class="empty-msg">История пуста</div>' : ''}
+                ${state.history.map((h, i) => `
+                    <div class="card" style="padding:10px 12px;">
+                        <div class="split">
+                            <div>
+                                <div class="small">${new Date(h.time).toLocaleString('ru-RU')}</div>
+                                <div style="font-size:13px;">${h.desc}</div>
+                            </div>
+                            <div style="color:${h.amount >= 0 ? '#a8f0c0' : '#ffb3b3'};font-weight:600;">${h.amount >= 0 ? '+' : ''}${formatMoney(h.amount)}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderTransfer() {
+        const currentCode = generateTransferCode();
+        const preview = transferPreview;
+        const err = transferError;
+        const success = transferSuccess;
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">📲 ПЕРЕНОС</span>
+                <span class="transfer-badge">BETA</span>
+            </div>
+            <div class="scroll-area">
+                <div class="icon-transfer-big">📲</div>
+                <div class="card ${success ? 'success-glow' : ''}">
+                    <div class="card-title"><span class="emoji">📤</span> Экспорт прогресса</div>
+                    <div class="small" style="margin-bottom:8px;">Сохраните код для переноса прогресса.</div>
+                    <textarea class="input-code" id="transfer-output" readonly>${currentCode}</textarea>
+                    <div class="code-meta">Длина: ${currentCode.length} симв.</div>
+                    <div class="row" style="margin-top:10px;">
+                        <button class="btn btn-transfer btn-sm" onclick="doCopyCode()">📋 Скопировать</button>
+                        <button class="btn btn-sm" onclick="doDownloadCode()">💾 Скачать .txt</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="emoji">📥</span> Импорт прогресса</div>
+                    <div class="small" style="margin-bottom:8px;">Текущий прогресс будет <b style="color:#ffb3b3">заменён</b>.</div>
+                    <textarea class="input-code" id="transfer-input" placeholder="Вставьте код PBT1..."></textarea>
+                    <div class="row" style="margin-top:10px;">
+                        <button class="btn btn-sm" onclick="doValidateInput()">✅ Проверить</button>
+                        <label class="btn btn-sm" style="cursor:pointer;">
+                            📁 Загрузить файл
+                            <input type="file" accept=".txt,text/plain" style="display:none;" onchange="doFileUpload(event)">
+                        </label>
+                    </div>
+                    ${err ? `<div class="error-msg">⚠️ ${err}</div>` : ''}
+                    ${preview ? `
+                        <div class="preview-box">
+                            <div class="preview-row"><span>Баланс</span><strong>${formatMoney(preview.balance)}</strong></div>
+                            <div class="preview-row"><span>Кредит</span><strong>${preview.credit > 0 ? formatMoney(preview.credit) : 'нет'}</strong></div>
+                            <div class="preview-row"><span>Байков в гараже</span><strong>${preview.bikes}</strong></div>
+                            <div class="preview-row"><span>Продаж (не оплачено)</span><strong>${preview.sales}</strong></div>
+                            <div class="preview-row"><span>Уплачено налогов</span><strong>${formatMoney(preview.taxes)}</strong></div>
+                            <div class="preview-row"><span>Записей в истории</span><strong>${preview.history}</strong></div>
+                        </div>
+                        <button class="btn btn-transfer" style="margin-top:10px;width:100%;" onclick="doApplyTransfer()">
+                            ⚡ Загрузить прогресс
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    // ===================== SETTINGS PANEL =====================
+    function renderSettings() {
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">⚙️ НАСТРОЙКИ</span>
+            </div>
+            <div class="scroll-area">
+                <div class="card">
+                    <div class="card-title"><span class="emoji">🖥️</span> Границы экрана</div>
+                    <div class="small" style="margin-bottom:10px;">Выберите, как игра будет располагаться на экране.</div>
+                    <div class="device-picker" style="grid-template-columns:1fr 1fr;">
+                        <div class="device-option ${screenEdgeMode === 'frame' ? 'active' : ''}" onclick="setScreenEdgeMode('frame')">
+                            <div class="device-preview"></div><div class="device-name">Стандарт</div><div class="device-desc">Обычная рамка</div>
+                        </div>
+                        <div class="device-option ${screenEdgeMode === 'full' ? 'active' : ''}" onclick="setScreenEdgeMode('full')">
+                            <div class="device-preview tablet-preview"></div><div class="device-name">На весь экран</div><div class="device-desc">Максимальная область</div>
+                        </div>
+                    </div>
+                    <div class="device-option ${screenEdgeMode === 'custom' ? 'active' : ''}" style="margin-top:8px;text-align:center;" onclick="setScreenEdgeMode('custom')">
+                        <div class="device-name">🎮 Ручная настройка — как в Minecraft</div>
+                        <div class="device-desc">Сам настрой размер и положение границ</div>
+                    </div>
+                    <div class="screen-boundary-control">
+                        <div class="range-head"><span>Ширина игрового экрана</span><strong id="bound-width-value">${screenBounds.width}%</strong></div>
+                        <input id="bound-width" type="range" min="50" max="100" value="${screenBounds.width}" oninput="setScreenBound('width',this.value)">
+                    </div>
+                    <div class="screen-boundary-control">
+                        <div class="range-head"><span>Высота игрового экрана</span><strong id="bound-height-value">${screenBounds.height}%</strong></div>
+                        <input id="bound-height" type="range" min="50" max="100" value="${screenBounds.height}" oninput="setScreenBound('height',this.value)">
+                    </div>
+                    <div class="screen-boundary-control">
+                        <div class="range-head"><span>Сдвиг влево / вправо</span><strong id="bound-x-value">${screenBounds.x > 0 ? '+' : ''}${screenBounds.x}%</strong></div>
+                        <input id="bound-x" type="range" min="-20" max="20" value="${screenBounds.x}" oninput="setScreenBound('x',this.value)">
+                    </div>
+                    <div class="screen-boundary-control">
+                        <div class="range-head"><span>Сдвиг вверх / вниз</span><strong id="bound-y-value">${screenBounds.y > 0 ? '+' : ''}${screenBounds.y}%</strong></div>
+                        <input id="bound-y" type="range" min="-20" max="20" value="${screenBounds.y}" oninput="setScreenBound('y',this.value)">
+                    </div>
+                    <div class="boundary-preview"><div class="boundary-preview-frame" id="boundaryPreviewFrame">ТВОЯ ИГРОВАЯ ОБЛАСТЬ</div></div>
+                    <button class="btn" style="width:100%;margin-top:10px;" onclick="resetScreenBounds()">Сбросить границы</button>
+                </div>
+                <div class="card soon-box">
+                    <div class="soon-emoji">⚙️</div>
+                    <div class="soon-title">СКОРО!</div>
+                    <div class="soon-sub">
+                        Другие настройки появятся позже:<br>
+                        звук, музыка, управление,<br>
+                        уведомления и прочее.
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ===================== RIDE PANEL =====================
+    function renderRide() {
+        const cdLeft = getRideCooldownLeft();
+        const cdAvailable = cdLeft === 0;
+        const hasBike = state.bikes.length > 0;
+        const g = rideGame;
+        const isRunning = g && g.running;
+        const isFinished = g && g.finished;
+
+        if (isRunning) {
+            return `
+                <div class="panel-header">
+                    <button class="back-btn" onclick="quitRide()">← Выйти</button>
+                    <span class="panel-title">🏁 ПОКАТУШКИ</span>
+                    <span class="transfer-badge" style="background:linear-gradient(135deg,#e07b2c,#a84e0e);">3D ЗАЕЗД</span>
+                </div>
+                <div class="ride-panel">
+                    <div class="game-wrap">
+                        <div class="game-hud">
+                            <div class="hud-box" id="hud-score">🏆 0</div>
+                            <div class="hud-box hud-speed" id="hud-speed">40 км/ч</div>
+                            <div class="hud-box hud-lives" id="hud-lives">${'❤️'.repeat(RIDE_LIVES)}</div>
+                            <div class="hud-box hud-time" id="hud-time">⏱ 30с</div>
+                            <div class="hud-box" id="hud-bike-condition">🔧 100%</div>
+                        </div>
+                        <canvas id="gameCanvas"></canvas>
+                    </div>
+                    <div class="game-controls">
+                        <button class="ctrl-btn" id="btn-left" aria-label="Влево" onclick="moveLane(-1)">◀</button>
+                        <div class="control-hint">ПОВОРОТЫ<br><small>← / A</small> &nbsp; <small>D / →</small></div>
+                        <button class="ctrl-btn" id="btn-right" aria-label="Вправо" onclick="moveLane(1)">▶</button>
+                    </div>
+                </div>
+            `;
+        }
+        if (isFinished) {
+            return `
+                <div class="panel-header">
+                    <button class="back-btn" onclick="quitRide()">← Назад</button>
+                    <span class="panel-title">🏁 РЕЗУЛЬТАТ</span>
+                </div>
+                <div class="scroll-area">
+                    <div class="card success-glow" style="text-align:center;">
+                        <div style="font-size:48px; margin:10px 0;">🏁</div>
+                        <div style="font-size:18px; color:#f0e6c5; font-weight:700;">Заезд завершён!</div>
+                        <div class="result-reward">+${formatMoney(g.reward)}</div>
+                        <div class="stats-grid" style="margin-top:14px;">
+                            <div class="stat-box">
+                                <div class="stat-value">${g.score}</div>
+                                <div class="stat-label">Очков</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${g.lives}</div>
+                                <div class="stat-label">Жизней</div>
+                            </div>
+                        </div>
+                        <div class="small" style="margin-top:6px;">Состояние питбайка после заезда: ${g.bikeCondition ?? 100}%</div>
+                        <div class="small" style="margin-top:6px;">Награда: ${RIDE_MIN_REWARD} ₽ + 18 ₽/очко (макс. ${RIDE_MAX_REWARD} ₽)</div>
+                        <button class="btn btn-ride" style="margin-top:14px; width:100%;" onclick="startRide()">🔄 Ещё заезд</button>
+                        <button class="btn" style="margin-top:8px; width:100%;" onclick="quitRide()">← В главное меню</button>
+                    </div>
+                </div>
+            `;
+        }
+        return `
+            <div class="panel-header">
+                <button class="back-btn" onclick="navigate('home')">← Назад</button>
+                <span class="panel-title">🏁 ПОКАТУШКИ</span>
+            </div>
+            <div class="scroll-area">
+                <div class="card" style="text-align:center;">
+                    <div style="font-size:56px; margin:8px 0;">🏍️💨</div>
+                    <div style="font-size:16px; color:#f0e6c5; font-weight:700; margin-bottom:6px;">Покатушки на питбайке</div>
+                    <div class="small" style="line-height:1.5; margin-bottom:14px;">
+                        🛣️ Три полосы — переключайтесь кнопками ◀ ▶<br>
+                        ⚠️ Избегайте камней, лужи просто трясут<br>
+                        🎮 Кнопки внизу · ← → / A D / свайп<br>
+                        Длительность: 45 сек · ${RIDE_LIVES} жизни<br>
+                        Награда: ${RIDE_MIN_REWARD} ₽ + 18 ₽ за очко (макс. ${RIDE_MAX_REWARD} ₽)
+                    </div>
+                    <div style="text-align:left;margin:12px 0;">
+                        <label for="ride-difficulty" class="small" style="display:block;margin-bottom:6px;">Сложность заезда</label>
+                        <select id="ride-difficulty" onchange="setRideDifficulty(this.value)" style="width:100%;padding:11px;border-radius:12px;background:#102024;color:#f5d742;border:1px solid #49636a;font-weight:700;">
+                            <option value="easy" ${selectedRideDifficulty === 'easy' ? 'selected' : ''}>Лёгкая — меньше препятствий и урона</option>
+                            <option value="medium" ${selectedRideDifficulty === 'medium' ? 'selected' : ''}>Средняя — обычный режим</option>
+                            <option value="hard" ${selectedRideDifficulty === 'hard' ? 'selected' : ''}>Сложная — быстрее и больше препятствий</option>
+                        </select>
+                    </div>
+                    ${!hasBike ? `
+                        <div class="cooldown-msg" style="margin-bottom:12px;">⚠️ Нет питбайка! Купите его на Авито.</div>
+                        <button class="btn btn-gold" onclick="navigate('avito')">🛒 Купить питбайк</button>
+                    ` : !cdAvailable ? `
+                        <div class="cooldown-msg" style="margin-bottom:12px;">
+                            ⏳ Следующий заезд через <b>${formatTime(cdLeft)}</b>
+                        </div>
+                        <button class="btn btn-ride" disabled style="width:100%;">🏁 Начать заезд</button>
+                    ` : `
+                        <button class="btn btn-ride" style="width:100%; font-size:15px; padding:12px;" onclick="startRide()">🏁 Начать заезд</button>
+                    `}
+                </div>
+                ${state.totalRides > 0 ? `
+                    <div class="card">
+                        <div class="card-title"><span class="emoji">📊</span> Статистика</div>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-value">${state.totalRides}</div>
+                                <div class="stat-label">Заездов</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${formatMoney(state.rideEarnings)}</div>
+                                <div class="stat-label">Заработано</div>
+                            </div>
+                        </div>
+                        ${state.bestScore > 0 ? `<div class="small" style="text-align:center;">🏆 Рекорд: ${state.bestScore} очков</div>` : ''}
+                    </div>
+                ` : ''}
+                <div class="card">
+                    <div class="card-title"><span class="emoji">💡</span> Советы</div>
+                    <div class="small" style="line-height:1.6;">
+                        • Камни отнимают жизнь — перестраивайтесь<br>
+                        • Лужи не опасны, но трясут экран<br>
+                        • За каждое пройденное препятствие +1 очко<br>
+                        • ${RIDE_MIN_REWARD} ₽ база + 18 ₽ за очко (до ${RIDE_MAX_REWARD} ₽)<br>
+                        • После удара 0.7 сек неуязвимости
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function quitRide() {
+        if (rideGame) { rideGame.running = false; rideGame = null; }
+        currentPanel = 'ride';
+        render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!rideGame || !rideGame.running) return;
+        const key = (e.key || '').toLowerCase();
+        if (key === 'arrowleft' || key === 'a') {
+            e.preventDefault();
+            moveLane(-1);
+        } else if (key === 'arrowright' || key === 'd') {
+            e.preventDefault();
+            moveLane(1);
+        }
+    }, { passive: false });
+
+    let touchStartX = null;
+    let touchStartTime = 0;
+    document.addEventListener('touchstart', (e) => {
+        if (!rideGame || !rideGame.running) return;
+        const canvas = document.getElementById('gameCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches[0];
+        if (t.clientX >= rect.left && t.clientX <= rect.right && t.clientY >= rect.top && t.clientY <= rect.bottom) {
+            touchStartX = t.clientX;
+            touchStartTime = Date.now();
+        }
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (!rideGame || !rideGame.running || touchStartX === null) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dt = Date.now() - touchStartTime;
+        if (Math.abs(dx) > 25 || (dt < 300 && Math.abs(dx) > 15)) {
+            if (dx < 0) moveLane(-1);
+            else moveLane(1);
+        }
+        touchStartX = null;
+    }, { passive: true });
+
+    // ===================== NAVIGATION =====================
+    window.navigate = function(panel) { currentPanel = panel; render(); };
+
+    window.setDeviceMode = function(mode) {
+        if (mode !== 'phone' && mode !== 'tablet' && mode !== 'tablet-square') return;
+        saveDeviceMode(mode);
+        const labels = {
+            'phone': 'Режим телефона (9:16)',
+            'tablet': 'Режим планшета (16:16)',
+            'tablet-square': 'Режим планшета (9:9)'
+        };
+        toast(labels[mode]);
+        render();
+    };
+
+    window.setScreenEdgeMode = function(mode) {
+        saveScreenEdgeMode(mode);
+        toast(mode === 'full' ? 'Игра растянута на весь экран' : mode === 'custom' ? 'Ручные границы включены' : 'Стандартные границы');
+        render();
+    };
+
+    window._avitoData = [];
+    window._ozonData = [];
+    window.buyBikeById = function(id) {
+        const item = (window._avitoData || []).find(b => b.id == id);
+        if (item) openDealChat(item);
+    };
+    window.closeDealChat = closeDealChat;
+    window.offerBike = function(id) {
+        const item = (window._avitoData || []).find(b => b.id === id);
+        if (!item) return;
+        const input = document.getElementById('offer-' + id);
+        const val = parseInt(input.value);
+        if (!val) { toast('Введите цену'); return; }
+        makeOffer(item, val);
+    };
+    window.buyPartById = function(id) {
+        const part = (window._ozonData || []).find(p => p.id === id);
+        if (part) buyPart(part);
+    };
+    window.paintBike = paintBike;
+    window.buyBlackMarketItem = buyBlackMarketItem;
+    window.placeAuctionBid = placeAuctionBid;
+    window.claimAuctionBike = claimAuctionBike;
+    window.repairRideBike = repairRideBike;
+    window.sellBike = sellBike;
+    window.payTaxes = payTaxes;
+    window.takeCredit = takeCredit;
+    window.repayCreditFull = repayCreditFull;
+    window.payCreditPart = payCreditPart;
+    window.payCredit = function() {
+        const input = document.getElementById('pay-amount');
+        const val = parseInt(input ? input.value : 0);
+        payCreditPart(val);
+    };
+    window.paidRefreshMarket = paidRefreshMarket;
+    window.paidRefreshShop = paidRefreshShop;
+    window.doCopyCode = doCopyCode;
+    window.doDownloadCode = doDownloadCode;
+    window.doValidateInput = doValidateInput;
+    window.doApplyTransfer = doApplyTransfer;
+    window.doFileUpload = doFileUpload;
+    window.startRide = startRide;
+    window.quitRide = quitRide;
+    window.moveLane = moveLane;
+
+    // ===================== INIT =====================
+    (function init() {
+        applyDeviceMode();
+        applyScreenEdgeMode();
+        if (state.market.length === 0) refreshMarket(true);
+        if (state.shop.length === 0) refreshShop(true);
+        saveState();
+        const app = document.getElementById('app');
+        app.innerHTML = `
+            <div class="splash">
+                <div class="splash-logo">PITBIKE<br>TYCOON</div>
+                <div class="splash-sub">ЗАГРУЗКА...</div>
+                <div class="splash-bar"></div>
+            </div>
+        `;
+        setTimeout(() => { render(); }, 2100);
+    })();
+    setInterval(saveState, 5000);
+</script>
+</body>
+</html>
